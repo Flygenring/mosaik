@@ -27,4 +27,29 @@ export interface ColorRequirement extends PaletteColor {
 	skeins: number;
 }
 
-export type OutputMode = 'mosaic' | 'studs' | 'cross-stitch';
+export type DotsShape =
+	| '1x1-round'
+	| '1x1-square'
+	| '1x1-quarter-tl' // Top-Left curved arc
+	| '1x1-quarter-tr' // Top-Right curved arc
+	| '1x1-quarter-br' // Bottom-Right curved arc
+	| '1x1-quarter-bl' // Bottom-Left curved arc
+	| '2x2-round';
+
+export interface DotsTilePlacement {
+	x: number;
+	y: number;
+	size: 1 | 2;
+	shape: DotsShape;
+	color: PaletteColor;
+}
+
+export interface DotsPartRequirement {
+	key: string;
+	color: PaletteColor;
+	shapeLabel: string;
+	count: number;
+}
+
+export type OutputMode = 'mosaic' | 'studs' | 'dots' | 'cross-stitch';
+

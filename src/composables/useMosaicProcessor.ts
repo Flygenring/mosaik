@@ -7,7 +7,7 @@ export function useMosaicProcessor() {
 	const imageSrc = ref<string | null>(null)
 	const loadedImageElement = ref<HTMLImageElement | null>(null)
 	const gridWidth = ref<number>(36)
-	const useDithering = ref<boolean>(true)
+	const useDithering = ref<boolean>(false)
 	const fabricCount = ref<number>(14)
 	const strandCount = ref<number>(2)
 

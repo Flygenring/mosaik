@@ -68,4 +68,29 @@ export const PRESET_PALETTES: PresetPalette[] = [
 			{code: 'ID 194', name: 'Medium Stone Grey', hex: '#9C9C9C', symbol: '▦'},
 		],
 	},
+	{
+		id: 'lego-dots-core',
+		label: 'LEGO DOTS Vibrant & Pastel Palette (16)',
+		description: 'Signature colors from Extra DOTS Series packs (Pastels, Neons, and Metallic Gold).',
+		colors: [
+			{ code: 'DOTS 01', name: 'White', hex: '#F4F4F4', symbol: '○' },
+			{ code: 'DOTS 26', name: 'Black', hex: '#1B2A34', symbol: '■' },
+			{ code: 'DOTS 353', name: 'Vibrant Coral', hex: '#FF6D70', symbol: '♥' },
+			{ code: 'DOTS 124', name: 'Bright Reddish Violet (Magenta)', hex: '#901F76', symbol: '▲' },
+			{ code: 'DOTS 222', name: 'Light Purple (Bright Pink)', hex: '#E4ADC8', symbol: '🌸' },
+			{ code: 'DOTS 324', name: 'Medium Lavender', hex: '#AC78BA', symbol: '♦' },
+			{ code: 'DOTS 322', name: 'Medium Azure', hex: '#68C3E2', symbol: '●' },
+			{ code: 'DOTS 107', name: 'Bright Bluish Green (Teal)', hex: '#008F9B', symbol: '◈' },
+			{ code: 'DOTS 326', name: 'Spring Yellowish Green', hex: '#DFEEA5', symbol: '✦' },
+			{ code: 'DOTS 119', name: 'Lime', hex: '#A5CA18', symbol: '♠' },
+			{ code: 'DOTS 226', name: 'Bright Light Yellow', hex: '#FFF08C', symbol: '★' },
+			{ code: 'DOTS 191', name: 'Flame Yellowish Orange', hex: '#FCAC00', symbol: '◆' },
+			{ code: 'DOTS 106', name: 'Bright Orange', hex: '#D67923', symbol: '▼' },
+			{ code: 'DOTS 297', name: 'Warm Gold (Metallic)', hex: '#AA7F2E', symbol: '♛' },
+			{ code: 'DOTS 283', name: 'Light Nougat', hex: '#F6D7B3', symbol: '◌' },
+			{ code: 'DOTS 194', name: 'Medium Stone Grey', hex: '#9C9C9C', symbol: '▦' },
+		],
+	},
+
+
 ]

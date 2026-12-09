@@ -6,6 +6,7 @@ import ImageControls from './components/ImageControls.vue'
 import PaletteManager from './components/PaletteManager.vue'
 import MosaicView from './components/MosaicView.vue'
 import StudTemplateView from './components/StudTemplateView.vue'
+import DotsTemplateView from './components/DotsTemplateView.vue';
 import CrossStitchView from './components/CrossStitchView.vue'
 
 const activeTab = ref<OutputMode>('mosaic')
@@ -69,6 +70,13 @@ const {
 				</button>
 				<button
 					type="button"
+					:class="{ primary: activeTab === 'dots' }"
+					@click="activeTab = 'dots'"
+				>
+					LEGO DOTS (Multi-Shape)
+				</button>
+				<button
+					type="button"
 					:class="{ primary: activeTab === 'cross-stitch' }"
 					@click="activeTab = 'cross-stitch'"
 				>
@@ -87,6 +95,11 @@ const {
 					v-else-if="activeTab === 'studs'"
 					:grid="gridData"
 					:summary="colorSummary"
+				/>
+
+				<DotsTemplateView
+					v-else-if="activeTab === 'dots'"
+					:grid="gridData"
 				/>
 
 				<CrossStitchView
