@@ -12,6 +12,13 @@ function onFileChange(event: Event) {
 	const file = input.files?.[0]
 	if(file) emit('file-selected', file)
 }
+
+async function loadSampleImage() {
+	const response = await fetch('nyan-cat.jpg');
+	const blob = await response.blob();
+	const file = new File([blob], 'nyan-cat.jpg', { type: blob.type || 'image/jpg' });
+	emit('file-selected', file);
+}
 </script>
 
 <template>
@@ -22,6 +29,10 @@ function onFileChange(event: Event) {
 				<strong>Upload Image:</strong>
 				<input type="file" accept="image/*" @change="onFileChange"/>
 			</label>
+
+			<button type="button" @click="loadSampleImage">
+				Try sample image
+			</button>
 
 			<label>
 				<strong>Width ({{ gridWidth }} units):</strong>
