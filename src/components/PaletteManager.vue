@@ -57,7 +57,7 @@ function submitColor() {
 
 <template>
 	<section class="card">
-		<h3>2. Color Palette & Presets</h3>
+		<h3>Colour Palette & Presets</h3>
 
 		<!-- Preset & Auto-Extract Toolbar -->
 		<div class="preset-bar">
@@ -74,7 +74,7 @@ function submitColor() {
 			</div>
 
 			<div class="tool-group">
-				<label><strong>Auto-Extract from Image:</strong></label>
+				<label><strong>Number of colours to extract from image:</strong></label>
 				<input type="number" v-model.number="extractCount" min="2" max="24" class="num-input"/>
 				<button
 					type="button"
@@ -82,7 +82,7 @@ function submitColor() {
 					:disabled="!hasImage"
 					@click="emit('extract-palette', extractCount)"
 				>
-					Extract {{ extractCount }} Colors
+					Extract colours
 				</button>
 
 				<label class="checkbox-label">

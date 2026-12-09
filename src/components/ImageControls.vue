@@ -22,7 +22,7 @@ async function loadSampleImage() {
 
 <template>
 	<section class="card">
-		<h3>1. Image & Grid Settings</h3>
+		<h3>Image & Grid Settings</h3>
 		<div class="control-row">
 			<label>
 				<strong>Upload Image:</strong>

@@ -134,8 +134,8 @@ header {
 }
 
 .logo-frame {
-	width: 54px;
-	height: 54px;
+	width: 64px;
+	height: 64px;
 	border-radius: 10px;
 	padding: 3px;
 	background: #ffffff;
@@ -154,7 +154,7 @@ header {
 }
 
 header h1 {
-	margin: 0 0 0.25rem;
+	margin: -.75rem 0 .25rem;
 }
 
 header p {
