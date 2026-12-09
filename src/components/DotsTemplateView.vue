@@ -52,7 +52,7 @@ function downloadDotsPng() {
 
 	let cursorY = padding + headerHeight + canvasRef.value.height + 30
 	ctx.font = 'bold 14px system-ui, sans-serif'
-	ctx.fillText('Required DOTS Tiles by Color & Shape:', padding, cursorY)
+	ctx.fillText('Required DOTS Tiles by Colour & Shape:', padding, cursorY)
 	cursorY += 16
 
 	ctx.font = '13px monospace'

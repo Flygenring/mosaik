@@ -56,7 +56,7 @@ export const PRESET_PALETTES: PresetPalette[] = [
 	{
 		id: 'anchor-core',
 		label: 'Anchor Embroidery Floss (Essential 14)',
-		description: 'International Anchor stranded cotton color codes & names.',
+		description: 'International Anchor stranded cotton colour codes & names.',
 		colors: [
 			{code: 'ANC 2', name: 'White', hex: '#FFFFFF', symbol: '○'},
 			{code: 'ANC 403', name: 'Black', hex: '#121212', symbol: '■'},
@@ -79,7 +79,7 @@ export const PRESET_PALETTES: PresetPalette[] = [
 	{
 		id: 'brick-minimal',
 		label: '1×1 Round Tile Mosaic (Minimal 6)',
-		description: 'Core 6 primary & neutral colors for compact 1×1 round tile builds.',
+		description: 'Core 6 primary & neutral colours for compact 1×1 round tile builds.',
 		colors: [
 			{code: 'ID 01', name: 'White', hex: '#F4F4F4', symbol: '○'},
 			{code: 'ID 26', name: 'Black', hex: '#1B2A34', symbol: '■'},

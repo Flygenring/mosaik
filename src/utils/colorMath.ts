@@ -22,7 +22,7 @@ export function clampByte(value: number): number {
 }
 
 /**
- * Finds the closest palette color using human-perception weighted Euclidean distance.
+ * Finds the closest palette colour using human-perception weighted Euclidean distance.
  */
 export function findClosestColor(r: number, g: number, b: number, palette: PaletteColor[]): PaletteColor {
 	let minDistance = Infinity
@@ -45,7 +45,7 @@ export function findClosestColor(r: number, g: number, b: number, palette: Palet
 }
 
 /**
- * Extracts K dominant colors from an Image element using K-Means clustering.
+ * Extracts K dominant colours from an Image element using K-Means clustering.
  */
 export function extractDominantPalette(img: HTMLImageElement, k: number): PaletteColor[] {
 	const sampleSize = 64
@@ -66,7 +66,7 @@ export function extractDominantPalette(img: HTMLImageElement, k: number): Palett
 
 	if(pixels.length === 0) return []
 
-	// Initialize centroids evenly spaced across pixel array
+	// Initialise centroids evenly spaced across pixel array
 	const count = Math.min(k, pixels.length)
 	let centroids: RGB[] = []
 	for(let i = 0; i < count; i++) {

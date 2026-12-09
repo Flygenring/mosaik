@@ -87,7 +87,7 @@ export function useMosaicProcessor() {
 		ctx.drawImage(img, 0, 0, cols, rows)
 		const imgData = ctx.getImageData(0, 0, cols, rows).data
 
-		// Copy pixels into a mutable float buffer so Floyd-Steinberg error diffusion can modify neighbors
+		// Copy pixels into a mutable float buffer so Floyd-Steinberg error diffusion can modify neighbours
 		const buffer = new Float32Array(cols * rows * 3)
 		for(let i = 0; i < cols * rows; i++) {
 			buffer[i * 3] = imgData[i * 4]

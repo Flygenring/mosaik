@@ -1,8 +1,8 @@
 import type {DotsPartRequirement, DotsShape, DotsTilePlacement, MosaicGrid, PaletteColor,} from '../types/mosaic'
 
 /**
- * Converts a 2D color grid into an optimized layout of LEGO DOTS tile shapes:
- * - 2x2 Round tiles for uniform 2x2 color blocks
+ * Converts a 2D colour grid into an optimised layout of LEGO DOTS tile shapes:
+ * - 2x2 Round tiles for uniform 2x2 colour blocks
  * - 1x1 Quarter-Circle tiles for diagonal anti-aliased edges
  * - 1x1 Square tiles for orthogonal solid areas
  * - 1x1 Round tiles for isolated accents
@@ -59,7 +59,7 @@ export function generateDotsLayout(
 			let shape: DotsShape = '1x1-square'
 
 			if(useQuarterTiles) {
-				// Detect outer corners where exactly two perpendicular neighbors match
+				// Detect outer corners where exactly two perpendicular neighbours match
 				if(!top && !left && bottom && right) {
 					shape = '1x1-quarter-br' // Curve faces top-left, connects bottom & right
 				} else if(!top && !right && bottom && left) {
@@ -83,7 +83,7 @@ export function generateDotsLayout(
 }
 
 /**
- * Summarizes required LEGO DOTS pieces grouped by Color + Shape.
+ * Summarises required LEGO DOTS pieces grouped by Colour + Shape.
  */
 export function summarizeDotsParts(placements: DotsTilePlacement[]): DotsPartRequirement[] {
 	const map = new Map<string, DotsPartRequirement>()
