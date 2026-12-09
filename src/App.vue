@@ -6,7 +6,7 @@ import ImageControls from './components/ImageControls.vue'
 import PaletteManager from './components/PaletteManager.vue'
 import MosaicView from './components/MosaicView.vue'
 import StudTemplateView from './components/StudTemplateView.vue'
-import DotsTemplateView from './components/DotsTemplateView.vue';
+import DotsTemplateView from './components/DotsTemplateView.vue'
 import CrossStitchView from './components/CrossStitchView.vue'
 
 const activeTab = ref<OutputMode>('mosaic')
@@ -32,8 +32,14 @@ const {
 <template>
 	<main class="container">
 		<header>
-			<h1>Mosaic & Craft Pattern Studio</h1>
-			<p>Convert any image into a classic mosaic, a 1×1 round tile template, or a cross-stitch chart.</p>
+			<div class="logo-frame">
+				<img src="/logo-m.png" alt="Cross-Stitch M Logo" class="brand-logo"/>
+			</div>
+			<div>
+				<h1>mosaik</h1>
+				<p>Turn digital images into patterns for regular mosaics, needlepoint, bead weaving, and other, grid and
+					dot-based crafting.</p>
+			</div>
 		</header>
 
 		<ImageControls
@@ -121,7 +127,30 @@ const {
 }
 
 header {
+	display: flex;
+	align-items: center;
+	gap: 1rem;
 	margin-bottom: 1.5rem;
+}
+
+.logo-frame {
+	width: 54px;
+	height: 54px;
+	border-radius: 10px;
+	padding: 3px;
+	background: #ffffff;
+	border: 2px solid #c72b3b; /* Matches the stitched red thread */
+	box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+	flex-shrink: 0;
+}
+
+.brand-logo {
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+	border-radius: 6px;
+	image-rendering: auto;
+	filter: contrast(1.12) saturate(1.1); /* Cleans up softness in the low-res source */
 }
 
 header h1 {
