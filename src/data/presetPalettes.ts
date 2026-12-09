@@ -1,10 +1,24 @@
 import type {PresetPalette} from '../types/mosaic'
 
 export const PRESET_PALETTES: PresetPalette[] = [
+	// --- DMC Embroidery Floss ---
+	{
+		id: 'dmc-minimal',
+		label: 'DMC Embroidery Floss (Minimal 6)',
+		description: 'Essential 6-colour DMC primary & monochrome starter palette.',
+		colors: [
+			{code: 'DMC B5200', name: 'Snow White', hex: '#FFFFFF', symbol: '○'},
+			{code: 'DMC 310', name: 'Black', hex: '#111111', symbol: '■'},
+			{code: 'DMC 321', name: 'Christmas Red', hex: '#C72B3B', symbol: '▲'},
+			{code: 'DMC 973', name: 'Bright Canary', hex: '#FFE300', symbol: '★'},
+			{code: 'DMC 700', name: 'Bright Green', hex: '#07731B', symbol: '♣'},
+			{code: 'DMC 796', name: 'Royal Blue Dark', hex: '#11416D', symbol: '●'},
+		],
+	},
 	{
 		id: 'dmc-core',
 		label: 'DMC Embroidery Floss (Essential 16)',
-		description: 'International DMC stranded cotton color codes & standard names.',
+		description: 'International DMC stranded cotton colour codes & standard names.',
 		colors: [
 			{code: 'DMC B5200', name: 'Snow White', hex: '#FFFFFF', symbol: '○'},
 			{code: 'DMC 310', name: 'Black', hex: '#111111', symbol: '■'},
@@ -22,6 +36,21 @@ export const PRESET_PALETTES: PresetPalette[] = [
 			{code: 'DMC 3371', name: 'Black Brown', hex: '#1E1108', symbol: '▤'},
 			{code: 'DMC 762', name: 'Pearl Grey Very Light', hex: '#ECECEC', symbol: '◌'},
 			{code: 'DMC 414', name: 'Steel Grey Dark', hex: '#8C8C8C', symbol: '▦'},
+		],
+	},
+
+	// --- Anchor Embroidery Floss ---
+	{
+		id: 'anchor-minimal',
+		label: 'Anchor Embroidery Floss (Minimal 6)',
+		description: 'Essential 6-color Anchor primary & monochrome starter palette.',
+		colors: [
+			{code: 'ANC 2', name: 'White', hex: '#FFFFFF', symbol: '○'},
+			{code: 'ANC 403', name: 'Black', hex: '#121212', symbol: '■'},
+			{code: 'ANC 47', name: 'Christmas Red', hex: '#C81D31', symbol: '▲'},
+			{code: 'ANC 295', name: 'Buttercup', hex: '#F9D62E', symbol: '★'},
+			{code: 'ANC 228', name: 'Emerald', hex: '#1A7B3B', symbol: '♣'},
+			{code: 'ANC 132', name: 'Navy Blue', hex: '#1B3B6F', symbol: '●'},
 		],
 	},
 	{
@@ -45,10 +74,25 @@ export const PRESET_PALETTES: PresetPalette[] = [
 			{code: 'ANC 398', name: 'Silver Grey', hex: '#B5B8B1', symbol: '◌'},
 		],
 	},
+
+	// --- Classic 1x1 Round Tile Mosaic ---
+	{
+		id: 'brick-minimal',
+		label: '1×1 Round Tile Mosaic (Minimal 6)',
+		description: 'Core 6 primary & neutral colors for compact 1×1 round tile builds.',
+		colors: [
+			{code: 'ID 01', name: 'White', hex: '#F4F4F4', symbol: '○'},
+			{code: 'ID 26', name: 'Black', hex: '#1B2A34', symbol: '■'},
+			{code: 'ID 21', name: 'Bright Red', hex: '#B40000', symbol: '▲'},
+			{code: 'ID 24', name: 'Bright Yellow', hex: '#FAC80A', symbol: '★'},
+			{code: 'ID 28', name: 'Dark Green', hex: '#00852B', symbol: '♣'},
+			{code: 'ID 23', name: 'Bright Blue', hex: '#1E5AA8', symbol: '●'},
+		],
+	},
 	{
 		id: 'brick-mosaic',
-		label: '1×1 Round Tile Mosaic Palette (Classic 16)',
-		description: 'Standard hobbyist colors for 1×1 round building tiles & art sets.',
+		label: '1×1 Round Tile Mosaic (Classic 16)',
+		description: 'Standard hobbyist colours for 1×1 round building tiles & art sets.',
 		colors: [
 			{code: 'ID 01', name: 'White', hex: '#F4F4F4', symbol: '○'},
 			{code: 'ID 26', name: 'Black', hex: '#1B2A34', symbol: '■'},
@@ -71,26 +115,24 @@ export const PRESET_PALETTES: PresetPalette[] = [
 	{
 		id: 'lego-dots-core',
 		label: 'LEGO DOTS Vibrant & Pastel Palette (16)',
-		description: 'Signature colors from Extra DOTS Series packs (Pastels, Neons, and Metallic Gold).',
+		description: 'Signature colours from Extra DOTS Series packs (Pastels, Neons, and Metallic Gold).',
 		colors: [
-			{ code: 'DOTS 01', name: 'White', hex: '#F4F4F4', symbol: '○' },
-			{ code: 'DOTS 26', name: 'Black', hex: '#1B2A34', symbol: '■' },
-			{ code: 'DOTS 353', name: 'Vibrant Coral', hex: '#FF6D70', symbol: '♥' },
-			{ code: 'DOTS 124', name: 'Bright Reddish Violet (Magenta)', hex: '#901F76', symbol: '▲' },
-			{ code: 'DOTS 222', name: 'Light Purple (Bright Pink)', hex: '#E4ADC8', symbol: '🌸' },
-			{ code: 'DOTS 324', name: 'Medium Lavender', hex: '#AC78BA', symbol: '♦' },
-			{ code: 'DOTS 322', name: 'Medium Azure', hex: '#68C3E2', symbol: '●' },
-			{ code: 'DOTS 107', name: 'Bright Bluish Green (Teal)', hex: '#008F9B', symbol: '◈' },
-			{ code: 'DOTS 326', name: 'Spring Yellowish Green', hex: '#DFEEA5', symbol: '✦' },
-			{ code: 'DOTS 119', name: 'Lime', hex: '#A5CA18', symbol: '♠' },
-			{ code: 'DOTS 226', name: 'Bright Light Yellow', hex: '#FFF08C', symbol: '★' },
-			{ code: 'DOTS 191', name: 'Flame Yellowish Orange', hex: '#FCAC00', symbol: '◆' },
-			{ code: 'DOTS 106', name: 'Bright Orange', hex: '#D67923', symbol: '▼' },
-			{ code: 'DOTS 297', name: 'Warm Gold (Metallic)', hex: '#AA7F2E', symbol: '♛' },
-			{ code: 'DOTS 283', name: 'Light Nougat', hex: '#F6D7B3', symbol: '◌' },
-			{ code: 'DOTS 194', name: 'Medium Stone Grey', hex: '#9C9C9C', symbol: '▦' },
+			{code: 'DOTS 01', name: 'White', hex: '#F4F4F4', symbol: '○'},
+			{code: 'DOTS 26', name: 'Black', hex: '#1B2A34', symbol: '■'},
+			{code: 'DOTS 353', name: 'Vibrant Coral', hex: '#FF6D70', symbol: '♥'},
+			{code: 'DOTS 124', name: 'Bright Reddish Violet (Magenta)', hex: '#901F76', symbol: '▲'},
+			{code: 'DOTS 222', name: 'Light Purple (Bright Pink)', hex: '#E4ADC8', symbol: '🌸'},
+			{code: 'DOTS 324', name: 'Medium Lavender', hex: '#AC78BA', symbol: '♦'},
+			{code: 'DOTS 322', name: 'Medium Azure', hex: '#68C3E2', symbol: '●'},
+			{code: 'DOTS 107', name: 'Bright Bluish Green (Teal)', hex: '#008F9B', symbol: '◈'},
+			{code: 'DOTS 326', name: 'Spring Yellowish Green', hex: '#DFEEA5', symbol: '✦'},
+			{code: 'DOTS 119', name: 'Lime', hex: '#A5CA18', symbol: '♠'},
+			{code: 'DOTS 226', name: 'Bright Light Yellow', hex: '#FFF08C', symbol: '★'},
+			{code: 'DOTS 191', name: 'Flame Yellowish Orange', hex: '#FCAC00', symbol: '◆'},
+			{code: 'DOTS 106', name: 'Bright Orange', hex: '#D67923', symbol: '▼'},
+			{code: 'DOTS 297', name: 'Warm Gold (Metallic)', hex: '#AA7F2E', symbol: '♛'},
+			{code: 'DOTS 283', name: 'Light Nougat', hex: '#F6D7B3', symbol: '◌'},
+			{code: 'DOTS 194', name: 'Medium Stone Grey', hex: '#9C9C9C', symbol: '▦'},
 		],
 	},
-
-
 ]
