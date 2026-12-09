@@ -113,13 +113,13 @@ function submitColor() {
 			</div>
 		</div>
 
-		<!-- Add Custom Color -->
-		<form @submit.prevent="submitColor" class="add-form">
+		<!-- Add custom colour -->
+		<form class="add-form" @submit.prevent="submitColor">
 			<input v-model="form.code" placeholder="Code (e.g. DMC 310)" class="code-input"/>
-			<input v-model="form.name" placeholder="Color name" required/>
-			<input v-model="form.hex" type="color" title="Choose color"/>
+			<input v-model="form.name" placeholder="Colour name" required/>
+			<input v-model="form.hex" title="Choose colour" type="color"/>
 			<input v-model="form.symbol" maxlength="1" placeholder="Sym" class="symbol-input"/>
-			<button type="submit">Add Custom Color</button>
+			<button type="submit">Add custom colour</button>
 		</form>
 	</section>
 </template>

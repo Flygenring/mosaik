@@ -13,10 +13,10 @@ function onFileChange(event: Event) {
 }
 
 async function loadSampleImage() {
-	const response = await fetch('nyan-cat.jpg');
-	const blob = await response.blob();
-	const file = new File([blob], 'nyan-cat.jpg', { type: blob.type || 'image/jpg' });
-	emit('file-selected', file);
+	const response = await fetch('nyan-cat.jpg')
+	const blob = await response.blob()
+	const file = new File([blob], 'nyan-cat.jpg', {type: blob.type || 'image/jpg'})
+	emit('file-selected', file)
 }
 </script>
 
@@ -36,8 +36,8 @@ async function loadSampleImage() {
 			<label>
 				<strong>Width ({{ gridWidth }} units):</strong>
 				<input
-					type="range"
 					v-model.number="gridWidth"
+					type="range"
 					min="16"
 					max="80"
 					@change="emit('update-settings')"

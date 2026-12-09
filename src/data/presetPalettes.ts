@@ -124,7 +124,7 @@ export const PRESET_PALETTES: PresetPalette[] = [
 		id: 'lego-dots-minimal',
 		category: 'LEGO DOTS',
 		label: 'LEGO DOTS Booster Pack (Minimal 6)',
-		description: 'Signature 6-color DOTS starter mix (Coral, Azure, Bright Yellow, Lavender, White & Black).',
+		description: 'Signature 6-colour DOTS starter mix (Coral, Azure, Bright Yellow, Lavender, White & Black).',
 		colors: [
 			{code: 'DOTS 01', name: 'White', hex: '#F4F4F4', symbol: '○'},
 			{code: 'DOTS 26', name: 'Black', hex: '#1B2A34', symbol: '■'},
