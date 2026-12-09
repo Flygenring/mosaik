@@ -1,0 +1,137 @@
+<script setup lang="ts">
+import {ref} from 'vue'
+import type {OutputMode} from './types/mosaic'
+import {useMosaicProcessor} from './composables/useMosaicProcessor'
+import ImageControls from './components/ImageControls.vue'
+import PaletteManager from './components/PaletteManager.vue'
+import MosaicView from './components/MosaicView.vue'
+import StudTemplateView from './components/StudTemplateView.vue'
+import CrossStitchView from './components/CrossStitchView.vue'
+
+const activeTab = ref<OutputMode>('mosaic')
+
+const {
+	imageSrc,
+	gridWidth,
+	useDithering,
+	fabricCount,
+	strandCount,
+	palette,
+	gridData,
+	colorSummary,
+	loadPresetPalette,
+	autoExtractPalette,
+	addColor,
+	removeColor,
+	setImageFile,
+	processImage,
+} = useMosaicProcessor()
+</script>
+
+<template>
+	<main class="container">
+		<header>
+			<h1>Mosaic & Craft Pattern Studio</h1>
+			<p>Convert any image into a classic mosaic, a 1×1 round tile template, or a cross-stitch chart.</p>
+		</header>
+
+		<ImageControls
+			v-model:grid-width="gridWidth"
+			v-model:use-dithering="useDithering"
+			@file-selected="setImageFile"
+			@update-settings="processImage"
+		/>
+
+		<PaletteManager
+			:palette="palette"
+			:has-image="Boolean(imageSrc)"
+			@load-preset="loadPresetPalette"
+			@extract-palette="autoExtractPalette"
+			@add-color="addColor"
+			@remove-color="removeColor"
+		/>
+
+		<section v-if="gridData.length" class="workspace">
+			<nav class="tabs">
+				<button
+					type="button"
+					:class="{ primary: activeTab === 'mosaic' }"
+					@click="activeTab = 'mosaic'"
+				>
+					Normal Mosaic
+				</button>
+				<button
+					type="button"
+					:class="{ primary: activeTab === 'studs' }"
+					@click="activeTab = 'studs'"
+				>
+					1×1 Round Tile Template
+				</button>
+				<button
+					type="button"
+					:class="{ primary: activeTab === 'cross-stitch' }"
+					@click="activeTab = 'cross-stitch'"
+				>
+					Cross-Stitch Instructions
+				</button>
+			</nav>
+
+			<div class="tab-content">
+				<MosaicView
+					v-if="activeTab === 'mosaic'"
+					:grid="gridData"
+					:summary="colorSummary"
+				/>
+
+				<StudTemplateView
+					v-else-if="activeTab === 'studs'"
+					:grid="gridData"
+					:summary="colorSummary"
+				/>
+
+				<CrossStitchView
+					v-else-if="activeTab === 'cross-stitch'"
+					v-model:fabric-count="fabricCount"
+					v-model:strand-count="strandCount"
+					:grid="gridData"
+					:summary="colorSummary"
+				/>
+			</div>
+		</section>
+	</main>
+</template>
+
+<style scoped>
+.container {
+	max-width: 960px;
+	margin: 0 auto;
+}
+
+header {
+	margin-bottom: 1.5rem;
+}
+
+header h1 {
+	margin: 0 0 0.25rem;
+}
+
+header p {
+	margin: 0;
+	color: #4b5563;
+}
+
+.workspace {
+	background: #fff;
+	border: 1px solid #e5e7eb;
+	border-radius: 8px;
+	padding: 1.25rem;
+}
+
+.tabs {
+	display: flex;
+	gap: 0.5rem;
+	border-bottom: 1px solid #e5e7eb;
+	padding-bottom: 1rem;
+	margin-bottom: 1rem;
+}
+</style>
