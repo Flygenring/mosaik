@@ -44,12 +44,12 @@ const {
 
 		<ImageControls
 			v-model:grid-width="gridWidth"
-			v-model:use-dithering="useDithering"
 			@file-selected="setImageFile"
 			@update-settings="processImage"
 		/>
 
 		<PaletteManager
+			v-model:use-dithering="useDithering"
 			:palette="palette"
 			:has-image="Boolean(imageSrc)"
 			@load-preset="loadPresetPalette"

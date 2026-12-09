@@ -3,6 +3,8 @@ import {computed, reactive, ref} from 'vue'
 import type {PaletteColor, PresetPalette} from '../types/mosaic'
 import {PRESET_PALETTES} from '../data/presetPalettes'
 
+const useDithering = defineModel<boolean>('useDithering', {required: true})
+
 defineProps<{
 	palette: PaletteColor[];
 	hasImage: boolean;
@@ -13,6 +15,7 @@ const emit = defineEmits<{
 	(e: 'extract-palette', count: number): void;
 	(e: 'add-color', name: string, hex: string, symbol: string, code?: string): void;
 	(e: 'remove-color', id: number): void;
+	(e: 'update-settings'): void;
 }>()
 
 const selectedPresetId = ref<string>(PRESET_PALETTES[0].id)
@@ -81,6 +84,15 @@ function submitColor() {
 				>
 					Extract {{ extractCount }} Colors
 				</button>
+
+				<label class="checkbox-label">
+					<input
+						type="checkbox"
+						v-model="useDithering"
+						@change="emit('update-settings')"
+					/>
+					<span>Use Floyd-Steinberg Dithering for smoother gradients</span>
+				</label>
 			</div>
 		</div>
 
@@ -141,6 +153,13 @@ function submitColor() {
 	align-items: center;
 	gap: 0.5rem;
 	flex-wrap: wrap;
+}
+
+.checkbox-label {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.4rem;
+	cursor: pointer;
 }
 
 select, input {

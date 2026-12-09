@@ -1,6 +1,5 @@
 <script setup lang="ts">
 const gridWidth = defineModel<number>('gridWidth', {required: true})
-const useDithering = defineModel<boolean>('useDithering', {required: true})
 
 const emit = defineEmits<{
 	(e: 'file-selected', file: File): void;
@@ -44,15 +43,6 @@ async function loadSampleImage() {
 					@change="emit('update-settings')"
 				/>
 			</label>
-
-			<label class="checkbox-label">
-				<input
-					type="checkbox"
-					v-model="useDithering"
-					@change="emit('update-settings')"
-				/>
-				<span>Floyd-Steinberg Dithering (smoother gradients)</span>
-			</label>
 		</div>
 	</section>
 </template>
@@ -71,12 +61,5 @@ async function loadSampleImage() {
 	flex-wrap: wrap;
 	gap: 1.5rem;
 	align-items: center;
-}
-
-.checkbox-label {
-	display: inline-flex;
-	align-items: center;
-	gap: 0.4rem;
-	cursor: pointer;
 }
 </style>
