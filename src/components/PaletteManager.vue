@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import {reactive, ref} from 'vue'
+import {computed, reactive, ref} from 'vue'
 import type {PaletteColor, PresetPalette} from '../types/mosaic'
 import {PRESET_PALETTES} from '../data/presetPalettes'
 
@@ -17,6 +17,20 @@ const emit = defineEmits<{
 
 const selectedPresetId = ref<string>(PRESET_PALETTES[0].id)
 const extractCount = ref<number>(8)
+
+const groupedPresets = computed(() => {
+	const groups = new Map<string, PresetPalette[]>()
+	for(const preset of PRESET_PALETTES) {
+		const list = groups.get(preset.category) ?? []
+		list.push(preset)
+		groups.set(preset.category, list)
+	}
+	return Array.from(groups.entries())
+})
+
+const selectedPresetDescription = computed(
+	() => PRESET_PALETTES.find((p) => p.id === selectedPresetId.value)?.description ?? ''
+)
 
 const form = reactive({
 	code: '',
@@ -47,9 +61,11 @@ function submitColor() {
 			<div class="tool-group">
 				<label><strong>Preset Palette:</strong></label>
 				<select v-model="selectedPresetId">
-					<option v-for="p in PRESET_PALETTES" :key="p.id" :value="p.id">
-						{{ p.label }}
-					</option>
+					<optgroup v-for="[category, presets] in groupedPresets" :key="category" :label="category">
+						<option v-for="p in presets" :key="p.id" :value="p.id">
+							{{ p.label }}
+						</option>
+					</optgroup>
 				</select>
 				<button type="button" @click="handlePresetApply">Load Preset</button>
 			</div>
@@ -67,6 +83,10 @@ function submitColor() {
 				</button>
 			</div>
 		</div>
+
+		<p v-if="selectedPresetDescription" class="preset-hint">
+			<em>{{ selectedPresetDescription }}</em>
+		</p>
 
 		<!-- Active Swatches -->
 		<div class="swatch-grid">
@@ -105,9 +125,15 @@ function submitColor() {
 	display: flex;
 	flex-wrap: wrap;
 	gap: 1.25rem;
-	padding-bottom: 0.85rem;
-	margin-bottom: 0.85rem;
+	padding-bottom: 0.65rem;
+	margin-bottom: 0.65rem;
 	border-bottom: 1px solid #f3f4f6;
+}
+
+.preset-hint {
+	margin: 0 0 0.85rem;
+	font-size: 0.85rem;
+	color: #6b7280;
 }
 
 .tool-group {

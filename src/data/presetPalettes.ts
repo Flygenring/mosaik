@@ -4,6 +4,7 @@ export const PRESET_PALETTES: PresetPalette[] = [
 	// --- DMC Embroidery Floss ---
 	{
 		id: 'dmc-minimal',
+		category: 'Embroidery (DMC)',
 		label: 'DMC Embroidery Floss (Minimal 6)',
 		description: 'Essential 6-colour DMC primary & monochrome starter palette.',
 		colors: [
@@ -17,6 +18,7 @@ export const PRESET_PALETTES: PresetPalette[] = [
 	},
 	{
 		id: 'dmc-core',
+		category: 'Embroidery (DMC)',
 		label: 'DMC Embroidery Floss (Essential 16)',
 		description: 'International DMC stranded cotton colour codes & standard names.',
 		colors: [
@@ -42,8 +44,9 @@ export const PRESET_PALETTES: PresetPalette[] = [
 	// --- Anchor Embroidery Floss ---
 	{
 		id: 'anchor-minimal',
+		category: 'Embroidery (Anchor)',
 		label: 'Anchor Embroidery Floss (Minimal 6)',
-		description: 'Essential 6-color Anchor primary & monochrome starter palette.',
+		description: 'Essential 6-colour Anchor primary & monochrome starter palette.',
 		colors: [
 			{code: 'ANC 2', name: 'White', hex: '#FFFFFF', symbol: '○'},
 			{code: 'ANC 403', name: 'Black', hex: '#121212', symbol: '■'},
@@ -55,6 +58,7 @@ export const PRESET_PALETTES: PresetPalette[] = [
 	},
 	{
 		id: 'anchor-core',
+		category: 'Embroidery (Anchor)',
 		label: 'Anchor Embroidery Floss (Essential 14)',
 		description: 'International Anchor stranded cotton colour codes & names.',
 		colors: [
@@ -78,6 +82,7 @@ export const PRESET_PALETTES: PresetPalette[] = [
 	// --- Classic 1x1 Round Tile Mosaic ---
 	{
 		id: 'brick-minimal',
+		category: '1×1 Round Tile Mosaic',
 		label: '1×1 Round Tile Mosaic (Minimal 6)',
 		description: 'Core 6 primary & neutral colours for compact 1×1 round tile builds.',
 		colors: [
@@ -91,6 +96,7 @@ export const PRESET_PALETTES: PresetPalette[] = [
 	},
 	{
 		id: 'brick-mosaic',
+		category: '1×1 Round Tile Mosaic',
 		label: '1×1 Round Tile Mosaic (Classic 16)',
 		description: 'Standard hobbyist colours for 1×1 round building tiles & art sets.',
 		colors: [
@@ -112,8 +118,25 @@ export const PRESET_PALETTES: PresetPalette[] = [
 			{code: 'ID 194', name: 'Medium Stone Grey', hex: '#9C9C9C', symbol: '▦'},
 		],
 	},
+
+	// --- LEGO DOTS ---
+	{
+		id: 'lego-dots-minimal',
+		category: 'LEGO DOTS',
+		label: 'LEGO DOTS Booster Pack (Minimal 6)',
+		description: 'Signature 6-color DOTS starter mix (Coral, Azure, Bright Yellow, Lavender, White & Black).',
+		colors: [
+			{code: 'DOTS 01', name: 'White', hex: '#F4F4F4', symbol: '○'},
+			{code: 'DOTS 26', name: 'Black', hex: '#1B2A34', symbol: '■'},
+			{code: 'DOTS 353', name: 'Vibrant Coral', hex: '#FF6D70', symbol: '♥'},
+			{code: 'DOTS 322', name: 'Medium Azure', hex: '#68C3E2', symbol: '●'},
+			{code: 'DOTS 226', name: 'Bright Light Yellow', hex: '#FFF08C', symbol: '★'},
+			{code: 'DOTS 324', name: 'Medium Lavender', hex: '#AC78BA', symbol: '♦'},
+		],
+	},
 	{
 		id: 'lego-dots-core',
+		category: 'LEGO DOTS',
 		label: 'LEGO DOTS Vibrant & Pastel Palette (16)',
 		description: 'Signature colours from Extra DOTS Series packs (Pastels, Neons, and Metallic Gold).',
 		colors: [
@@ -133,6 +156,34 @@ export const PRESET_PALETTES: PresetPalette[] = [
 			{code: 'DOTS 297', name: 'Warm Gold (Metallic)', hex: '#AA7F2E', symbol: '♛'},
 			{code: 'DOTS 283', name: 'Light Nougat', hex: '#F6D7B3', symbol: '◌'},
 			{code: 'DOTS 194', name: 'Medium Stone Grey', hex: '#9C9C9C', symbol: '▦'},
+		],
+	},
+
+	// --- Monochrome / Grayscale ---
+	{
+		id: 'mono-minimal',
+		category: 'Monochrome / Grayscale',
+		label: 'Grayscale Portrait (Minimal 4-Tone)',
+		description: 'High-contrast 4-tone black, white & neutral greys for crisp silhouettes.',
+		colors: [
+			{code: 'DMC B5200 / ID 01', name: 'Pure White', hex: '#FFFFFF', symbol: '○'},
+			{code: 'DMC 762 / ID 194', name: 'Light Stone Grey', hex: '#BDBDBD', symbol: '◌'},
+			{code: 'DMC 414 / ID 199', name: 'Dark Stone Grey', hex: '#636363', symbol: '▦'},
+			{code: 'DMC 310 / ID 26', name: 'Jet Black', hex: '#141414', symbol: '■'},
+		],
+	},
+	{
+		id: 'mono-extended',
+		category: 'Monochrome / Grayscale',
+		label: 'Grayscale Portrait (Smooth 6-Tone)',
+		description: 'Smooth 6-step tonal gradient for detailed black-and-white photography.',
+		colors: [
+			{code: 'DMC B5200', name: 'Snow White', hex: '#FFFFFF', symbol: '○'},
+			{code: 'DMC 762', name: 'Pearl Grey Very Light', hex: '#DCDCDC', symbol: '◌'},
+			{code: 'DMC 415', name: 'Pearl Grey', hex: '#AEAEAE', symbol: '▤'},
+			{code: 'DMC 318', name: 'Steel Grey Light', hex: '#828282', symbol: '▦'},
+			{code: 'DMC 3799', name: 'Pewter Grey Very Dark', hex: '#424242', symbol: '◈'},
+			{code: 'DMC 310', name: 'Black', hex: '#121212', symbol: '■'},
 		],
 	},
 ]
