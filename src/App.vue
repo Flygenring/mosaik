@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import {defineAsyncComponent, onMounted, ref} from 'vue'
 
-import type {OutputMode} from './types/mosaic'
+import type {OutputMode, PresetPalette} from './types/mosaic'
 
 import logoUrl from './assets/logo-m.png'
 
@@ -46,6 +46,13 @@ const {
 	setImageFile,
 	processImage,
 } = useMosaicProcessor()
+
+function handleLoadPreset(preset: PresetPalette): void {
+	loadPresetPalette(preset)
+	if(preset.defaultMode) {
+		activeTab.value = preset.defaultMode
+	}
+}
 </script>
 
 <template>
@@ -71,7 +78,7 @@ const {
 			v-model:use-dithering="useDithering"
 			:palette="palette"
 			:has-image="Boolean(imageSrc)"
-			@load-preset="loadPresetPalette"
+			@load-preset="handleLoadPreset"
 			@extract-palette="autoExtractPalette"
 			@add-color="addColor"
 			@remove-color="removeColor"

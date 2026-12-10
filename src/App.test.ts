@@ -80,4 +80,28 @@ describe('App', () => {
 			expect(wrapper.text()).toContain('Embroidery Floss Key')
 		})
 	})
+
+	it('switches output mode when a craft-specific preset is loaded', async() => {
+		const {PRESET_PALETTES} = await import('./data/presetPalettes')
+		const {default: App} = await import('./App.vue')
+		const wrapper = mount(App)
+
+		const dotsPreset = PRESET_PALETTES.find((p) => p.id === 'lego-dots-core')!
+		const monoPreset = PRESET_PALETTES.find((p) => p.id === 'mono-minimal')!
+
+		await wrapper.get('select').setValue(dotsPreset.id)
+		const loadBtn = wrapper.findAll('button').find((b) => b.text() === 'Load Preset')
+		await loadBtn?.trigger('click')
+
+		await vi.waitFor(() => {
+			expect(wrapper.text()).toContain('LEGO DOTS Parts Summary')
+		})
+
+		// Monochrome has no defaultMode, so the active view stays on DOTS
+		await wrapper.get('select').setValue(monoPreset.id)
+		await loadBtn?.trigger('click')
+
+		expect(wrapper.text()).toContain('LEGO DOTS Parts Summary')
+	})
+
 })

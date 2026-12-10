@@ -5,7 +5,8 @@ export const PRESET_PALETTES: PresetPalette[] = [
 	{
 		id: 'dmc-minimal',
 		category: 'Embroidery (DMC)',
-		label: 'DMC Embroidery Floss (Minimal 6)',
+		defaultMode: 'cross-stitch',
+		label: 'DMC Floss (Minimal 6)',
 		description: 'Essential 6-colour DMC primary & monochrome starter palette.',
 		colors: [
 			{code: 'DMC B5200', name: 'Snow White', hex: '#FFFFFF', symbol: '○'},
@@ -19,7 +20,8 @@ export const PRESET_PALETTES: PresetPalette[] = [
 	{
 		id: 'dmc-core',
 		category: 'Embroidery (DMC)',
-		label: 'DMC Embroidery Floss (Essential 16)',
+		defaultMode: 'cross-stitch',
+		label: 'DMC Floss (Essential 16)',
 		description: 'International DMC stranded cotton colour codes & standard names.',
 		colors: [
 			{code: 'DMC B5200', name: 'Snow White', hex: '#FFFFFF', symbol: '○'},
@@ -45,7 +47,8 @@ export const PRESET_PALETTES: PresetPalette[] = [
 	{
 		id: 'anchor-minimal',
 		category: 'Embroidery (Anchor)',
-		label: 'Anchor Embroidery Floss (Minimal 6)',
+		defaultMode: 'cross-stitch',
+		label: 'Anchor Floss (Minimal 6)',
 		description: 'Essential 6-colour Anchor primary & monochrome starter palette.',
 		colors: [
 			{code: 'ANC 2', name: 'White', hex: '#FFFFFF', symbol: '○'},
@@ -59,7 +62,8 @@ export const PRESET_PALETTES: PresetPalette[] = [
 	{
 		id: 'anchor-core',
 		category: 'Embroidery (Anchor)',
-		label: 'Anchor Embroidery Floss (Essential 14)',
+		defaultMode: 'cross-stitch',
+		label: 'Anchor Floss (Essential 14)',
 		description: 'International Anchor stranded cotton colour codes & names.',
 		colors: [
 			{code: 'ANC 2', name: 'White', hex: '#FFFFFF', symbol: '○'},
@@ -83,7 +87,8 @@ export const PRESET_PALETTES: PresetPalette[] = [
 	{
 		id: 'brick-minimal',
 		category: '1×1 Round Tile Mosaic',
-		label: '1×1 Round Tile Mosaic (Minimal 6)',
+		defaultMode: 'studs',
+		label: 'Stud Mosaic (Minimal 6)',
 		description: 'Core 6 primary & neutral colours for compact 1×1 round tile builds.',
 		colors: [
 			{code: 'ID 01', name: 'White', hex: '#F4F4F4', symbol: '○'},
@@ -97,7 +102,8 @@ export const PRESET_PALETTES: PresetPalette[] = [
 	{
 		id: 'brick-mosaic',
 		category: '1×1 Round Tile Mosaic',
-		label: '1×1 Round Tile Mosaic (Classic 16)',
+		defaultMode: 'studs',
+		label: 'Stud Mosaic (Classic 16)',
 		description: 'Standard hobbyist colours for 1×1 round building tiles & art sets.',
 		colors: [
 			{code: 'ID 01', name: 'White', hex: '#F4F4F4', symbol: '○'},
@@ -123,7 +129,8 @@ export const PRESET_PALETTES: PresetPalette[] = [
 	{
 		id: 'lego-dots-minimal',
 		category: 'LEGO DOTS',
-		label: 'LEGO DOTS Booster Pack (Minimal 6)',
+		defaultMode: 'dots',
+		label: 'LEGO DOTS Starter Pack (Minimal 6)',
 		description: 'Signature 6-colour DOTS starter mix (Coral, Azure, Bright Yellow, Lavender, White & Black).',
 		colors: [
 			{code: 'DOTS 01', name: 'White', hex: '#F4F4F4', symbol: '○'},
@@ -137,7 +144,8 @@ export const PRESET_PALETTES: PresetPalette[] = [
 	{
 		id: 'lego-dots-core',
 		category: 'LEGO DOTS',
-		label: 'LEGO DOTS Vibrant & Pastel Palette (16)',
+		defaultMode: 'dots',
+		label: 'LEGO DOTS Extra Pack (16)',
 		description: 'Signature colours from Extra DOTS Series packs (Pastels, Neons, and Metallic Gold).',
 		colors: [
 			{code: 'DOTS 01', name: 'White', hex: '#F4F4F4', symbol: '○'},

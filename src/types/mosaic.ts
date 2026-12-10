@@ -9,6 +9,7 @@ export interface PaletteColor {
 export interface PresetPalette {
 	id: string;
 	category: 'Embroidery (DMC)' | 'Embroidery (Anchor)' | '1×1 Round Tile Mosaic' | 'LEGO DOTS' | 'Monochrome / Grayscale';
+	defaultMode?: OutputMode;
 	label: string;
 	description: string;
 	colors: Omit<PaletteColor, 'id'>[];
