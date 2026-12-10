@@ -2,6 +2,7 @@
 import {computed, onMounted, ref, watch} from 'vue'
 import type {MosaicGrid} from '../types/mosaic'
 import {generateDotsLayout, renderDotsCanvas, summarizeDotsParts,} from '../utils/dotsGenerator'
+import {usePdfExport} from '../composables/usePdfExport'
 
 const props = defineProps<{
 	grid: MosaicGrid;
@@ -10,6 +11,7 @@ const props = defineProps<{
 const useQuarterTiles = ref(true)
 const use2x2Tiles = ref(true)
 const canvasRef = ref<HTMLCanvasElement | null>(null)
+const {isExportingPdf, triggerPdfExport} = usePdfExport()
 
 const placements = computed(() =>
 	generateDotsLayout(props.grid, useQuarterTiles.value, use2x2Tiles.value)
@@ -75,6 +77,18 @@ function downloadDotsPng() {
 	link.click()
 }
 
+function downloadDotsPdf() {
+	triggerPdfExport({
+		mode: 'dots',
+		title: 'LEGO DOTS Multi-Shape Template',
+		subtitle: `Grid: ${props.grid[0]?.length ?? 0} × ${props.grid.length} | Total Tiles: ${totalTilesCount.value}`,
+		grid: props.grid,
+		summary: [],
+		dotsPlacements: placements.value,
+		dotsParts: partsList.value,
+	})
+}
+
 watch([() => props.grid, useQuarterTiles, use2x2Tiles], draw, {deep: true})
 onMounted(draw)
 </script>
@@ -94,9 +108,13 @@ onMounted(draw)
 				</label>
 			</div>
 
-			<button type="button" class="primary" @click="downloadDotsPng">
-				Export DOTS Sheet ({{ totalTilesCount }} tiles)
-			</button>
+			<p><em>Export DOTS Sheet ({{ totalTilesCount }} tiles)</em></p>
+			<div class="btn-group">
+				<button type="button" @click="downloadDotsPng">Export PNG</button>
+				<button :disabled="isExportingPdf" class="primary" type="button" @click="downloadDotsPdf">
+					{{ isExportingPdf ? 'Generating PDF...' : `Export Vector PDF (${totalTilesCount} tiles)` }}
+				</button>
+			</div>
 		</div>
 
 		<canvas ref="canvasRef"></canvas>

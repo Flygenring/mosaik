@@ -14,6 +14,12 @@ body {
     padding: 1.5rem;
 }
 
+.btn-group {
+    display: inline-flex;
+    gap: 0.5rem;
+    align-items: center;
+}
+
 button {
     cursor: pointer;
     border: 1px solid #d1d5db;

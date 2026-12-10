@@ -2,6 +2,7 @@
 import {onMounted, ref, watch} from 'vue'
 import type {ColorRequirement, MosaicGrid} from '../types/mosaic'
 import {exportCanvasWithLegend, renderNormalMosaic} from '../utils/canvasRenderers'
+import {usePdfExport} from '../composables/usePdfExport'
 
 const props = defineProps<{
 	grid: MosaicGrid;
@@ -9,6 +10,7 @@ const props = defineProps<{
 }>()
 
 const canvasRef = ref<HTMLCanvasElement | null>(null)
+const {isExportingPdf, triggerPdfExport} = usePdfExport()
 
 function draw() {
 	if(canvasRef.value && props.grid.length) {
@@ -21,6 +23,16 @@ function downloadPng() {
 	exportCanvasWithLegend(canvasRef.value, 'mosaic-artwork.png', 'Mosaic Preview', props.summary, 'mosaic')
 }
 
+function downloadPdf() {
+	triggerPdfExport({
+		mode: 'mosaic',
+		title: 'Mosaic Artwork Pattern',
+		subtitle: `Dimensions: ${props.grid[0]?.length ?? 0} × ${props.grid.length} tiles`,
+		grid: props.grid,
+		summary: props.summary,
+	})
+}
+
 watch(() => props.grid, draw, {deep: true})
 onMounted(draw)
 </script>
@@ -29,7 +41,13 @@ onMounted(draw)
 	<div>
 		<div class="toolbar">
 			<span><strong>Dimensions:</strong> {{ grid[0]?.length ?? 0 }} × {{ grid.length }} tiles</span>
-			<button type="button" class="primary" @click="downloadPng">Export Mosaic PNG</button>
+
+			<div class="btn-group">
+				<button type="button" @click="downloadPng">Export PNG</button>
+				<button :disabled="isExportingPdf" class="primary" type="button" @click="downloadPdf">
+					{{ isExportingPdf ? 'Generating PDF...' : 'Export Vector PDF' }}
+				</button>
+			</div>
 		</div>
 		<canvas ref="canvasRef"></canvas>
 	</div>
