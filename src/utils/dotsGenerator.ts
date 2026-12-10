@@ -1,4 +1,38 @@
 import type {DotsPartRequirement, DotsShape, DotsTilePlacement, MosaicGrid, PaletteColor,} from '../types/mosaic'
+import {findClosestColor, hexToRgb} from './colorMath'
+
+type ShapeFamily = '1x1-round' | '1x1-square' | '1x1-quarter' | '2x2-round';
+
+function shapeFamilyOf(shape: DotsShape): ShapeFamily {
+	if(shape.startsWith('1x1-quarter-')) return '1x1-quarter'
+	return shape as ShapeFamily
+}
+
+function splitToSquares(tile: DotsTilePlacement): DotsTilePlacement[] {
+	if(tile.size === 1) {
+		return [{...tile, shape: '1x1-square'}]
+	}
+	return [
+		{x: tile.x, y: tile.y, size: 1, shape: '1x1-square', color: tile.color},
+		{x: tile.x + 1, y: tile.y, size: 1, shape: '1x1-square', color: tile.color},
+		{x: tile.x, y: tile.y + 1, size: 1, shape: '1x1-square', color: tile.color},
+		{x: tile.x + 1, y: tile.y + 1, size: 1, shape: '1x1-square', color: tile.color},
+	]
+}
+
+function bucketCountsByColour(placements: DotsTilePlacement[]) {
+	const byColour = new Map<number, Map<ShapeFamily, number>>()
+	for(const tile of placements) {
+		let buckets = byColour.get(tile.color.id)
+		if(!buckets) {
+			buckets = new Map<ShapeFamily, number>()
+			byColour.set(tile.color.id, buckets)
+		}
+		const family = shapeFamilyOf(tile.shape)
+		buckets.set(family, (buckets.get(family) ?? 0) + 1)
+	}
+	return byColour
+}
 
 /**
  * Converts a 2D colour grid into an optimised layout of LEGO DOTS tile shapes:
@@ -204,4 +238,108 @@ export function renderDotsCanvas(
 		ctx.fillStyle = 'rgba(255, 255, 255, 0.16)'
 		ctx.fill()
 	}
+}
+
+/**
+ * Trims sparse DOTS parts in order:
+ * 1. Change shapes into existing 1×1 squares
+ * 2. Drop rare shape buckets into that colour's dominant shape
+ * 3. Drop colours whose total tile count stays below `minCount`
+ */
+export function optimiseDotsLayout(
+	grid: MosaicGrid,
+	useQuarterTiles = true,
+	use2x2Tiles = true,
+	minCount = 1
+): DotsTilePlacement[] {
+	const threshold = Math.max(1, Math.floor(minCount))
+	let placements = generateDotsLayout(grid, useQuarterTiles, use2x2Tiles)
+	if(threshold <= 1 || placements.length === 0) return placements
+
+	placements = consolidateShapes(placements, threshold)
+
+	// Stage 3: drop colours whose total tile count is still below threshold
+	const tileTotals = new Map<number, {colour: PaletteColor; count: number}>()
+	for(const tile of placements) {
+		const entry = tileTotals.get(tile.color.id)
+		if(entry) {
+			entry.count += 1
+		} else {
+			tileTotals.set(tile.color.id, {colour: tile.color, count: 1})
+		}
+	}
+
+	const ranked = Array.from(tileTotals.values()).sort((a, b) => b.count - a.count)
+	if(ranked.length <= 1) return placements
+
+	let kept = ranked.filter((entry) => entry.count >= threshold).map((entry) => entry.colour)
+	if(kept.length === 0) kept = [ranked[0].colour]
+	if(kept.length === ranked.length) return placements
+
+	const keptIds = new Set(kept.map((c) => c.id))
+	const remap = new Map<number, PaletteColor>()
+	for(const {colour} of ranked) {
+		if(keptIds.has(colour.id)) continue
+		const {r, g, b} = hexToRgb(colour.hex)
+		remap.set(colour.id, findClosestColor(r, g, b, kept))
+	}
+
+	const prunedGrid = grid.map((row) => row.map((cell) => remap.get(cell.id) ?? cell))
+	return consolidateShapes(
+		generateDotsLayout(prunedGrid, useQuarterTiles, use2x2Tiles),
+		threshold
+	)
+}
+
+function consolidateShapes(
+	initial: DotsTilePlacement[],
+	threshold: number
+): DotsTilePlacement[] {
+	// Stage 1: fold rare shapes into 1×1 squares when that colour already uses squares
+	const stage1Counts = bucketCountsByColour(initial)
+	let next: DotsTilePlacement[] = []
+
+	for(const tile of initial) {
+		const buckets = stage1Counts.get(tile.color.id)!
+		const family = shapeFamilyOf(tile.shape)
+		const count = buckets.get(family) ?? 0
+		const hasSquares = (buckets.get('1x1-square') ?? 0) > 0
+
+		if(family !== '1x1-square' && count < threshold && hasSquares) {
+			next.push(...splitToSquares(tile))
+		} else {
+			next.push(tile)
+		}
+	}
+
+	// Stage 2: drop any remaining rare shape bucket into that colour's dominant shape
+	const stage2Counts = bucketCountsByColour(next)
+	const dominantByColour = new Map<number, ShapeFamily>()
+
+	for(const [colourId, buckets] of stage2Counts.entries()) {
+		const sorted = Array.from(buckets.entries()).sort((a, b) => b[1] - a[1])
+		dominantByColour.set(colourId, sorted[0][0])
+	}
+
+	const finalPlacements: DotsTilePlacement[] = []
+	for(const tile of next) {
+		const buckets = stage2Counts.get(tile.color.id)!
+		const family = shapeFamilyOf(tile.shape)
+		const count = buckets.get(family) ?? 0
+		const dominant = dominantByColour.get(tile.color.id)!
+
+		if(family === dominant || count >= threshold) {
+			finalPlacements.push(tile)
+			continue
+		}
+
+		if(dominant === '1x1-round' && tile.size === 1) {
+			finalPlacements.push({...tile, shape: '1x1-round'})
+		} else {
+			// A 2×2 tile cannot become a single 1×1 round, and a 1×1 cannot become 2×2
+			finalPlacements.push(...splitToSquares(tile))
+		}
+	}
+
+	return finalPlacements
 }

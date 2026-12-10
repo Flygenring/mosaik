@@ -9,7 +9,7 @@ export function useMosaicProcessor() {
 	const loadedImageElement = ref<HTMLImageElement | null>(null)
 	const gridWidth = ref<number>(36)
 	const useDithering = ref<boolean>(false)
-	const minColourCount = ref<number>(1) // 1 keeps every colour used at least once
+	const minColorCount = ref<number>(1) // 1 keeps every colour used at least once
 	const fabricCount = ref<number>(14)
 	const strandCount = ref<number>(2)
 
@@ -20,7 +20,7 @@ export function useMosaicProcessor() {
 
 	const rawGridData = ref<MosaicGrid>([])
 	const gridData = computed<MosaicGrid>({
-		get: () => pruneRareColours(rawGridData.value, Math.max(1, Number(minColourCount.value) || 1)),
+		get: () => pruneRareColours(rawGridData.value, Math.max(1, Number(minColorCount.value) || 1)),
 		set: (next) => {
 			rawGridData.value = next
 		},
@@ -184,7 +184,7 @@ export function useMosaicProcessor() {
 		imageSrc,
 		gridWidth,
 		useDithering,
-		minColourCount,
+		minColorCount,
 		fabricCount,
 		strandCount,
 		palette,

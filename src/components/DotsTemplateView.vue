@@ -1,12 +1,17 @@
 <script setup lang="ts">
 import {computed, onMounted, ref, watch} from 'vue'
 import type {MosaicGrid} from '../types/mosaic'
-import {generateDotsLayout, renderDotsCanvas, summarizeDotsParts,} from '../utils/dotsGenerator'
+import {optimiseDotsLayout, renderDotsCanvas, summarizeDotsParts,} from '../utils/dotsGenerator'
 import {usePdfExport} from '../composables/usePdfExport'
 
-const props = defineProps<{
-	grid: MosaicGrid;
-}>()
+
+const props = withDefaults(
+	defineProps<{
+		grid: MosaicGrid;
+		minColorCount?: number;
+	}>(),
+	{minColorCount: 1}
+)
 
 const useQuarterTiles = ref(true)
 const use2x2Tiles = ref(true)
@@ -14,7 +19,7 @@ const canvasRef = ref<HTMLCanvasElement | null>(null)
 const {isExportingPdf, triggerPdfExport} = usePdfExport()
 
 const placements = computed(() =>
-	generateDotsLayout(props.grid, useQuarterTiles.value, use2x2Tiles.value)
+	optimiseDotsLayout(props.grid, useQuarterTiles.value, use2x2Tiles.value, props.minColorCount)
 )
 
 const partsList = computed(() => summarizeDotsParts(placements.value))

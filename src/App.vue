@@ -34,7 +34,7 @@ const {
 	imageSrc,
 	gridWidth,
 	useDithering,
-	minColourCount,
+	minColorCount,
 	fabricCount,
 	strandCount,
 	palette,
@@ -77,7 +77,7 @@ function handleLoadPreset(preset: PresetPalette): void {
 
 		<PaletteManager
 			v-model:use-dithering="useDithering"
-			v-model:min-colour-count="minColourCount"
+			v-model:min-color-count="minColorCount"
 			:palette="palette"
 			:has-image="Boolean(imageSrc)"
 			@load-preset="handleLoadPreset"
@@ -134,6 +134,7 @@ function handleLoadPreset(preset: PresetPalette): void {
 				<DotsTemplateView
 					v-else-if="activeTab === 'dots'"
 					:grid="gridData"
+					:min-color-count="minColorCount"
 				/>
 
 				<CrossStitchView
