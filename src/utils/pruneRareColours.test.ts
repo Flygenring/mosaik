@@ -29,4 +29,17 @@ describe('pruneRareColours', () => {
 
 		expect(pruned.flat()).toEqual([black, black, black])
 	})
+
+	it('returns the same grid reference when no pruning is needed', () => {
+		const grid: MosaicGrid = [
+			[black, black],
+			[white, white],
+		]
+
+		expect(pruneRareColours(grid, 1)).toBe(grid)
+		expect(pruneRareColours(grid, 2)).toBe(grid)
+
+		const empty: MosaicGrid = []
+		expect(pruneRareColours(empty, 5)).toBe(empty)
+	})
 })

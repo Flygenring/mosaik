@@ -151,4 +151,102 @@ describe('exportVectorPdf', () => {
 		expect(recorder.savedFilename).toBe('pattern-cross-stitch-70x40-A3.pdf')
 		expect(warnSpy).toHaveBeenCalledTimes(1)
 	})
+
+	it('keeps mosaic exports to one page and clamps oversized charts to ISO A0', async() => {
+		const {exportVectorPdf} = await import('./pdfExporter')
+		const black: PaletteColor = {id: 1, name: 'Black', hex: '#111111', symbol: '■'}
+
+		const tallGrid: MosaicGrid = Array.from({length: 20}, () => Array(10).fill(black))
+		await exportVectorPdf({
+			mode: 'mosaic',
+			title: 'Tall Mosaic',
+			grid: tallGrid,
+			summary: [],
+		})
+
+		expect(recorder.pages).toEqual([{format: 'a4', orientation: 'portrait'}])
+		const headerTitle = recorder.textCalls.find((c) => c.page === 1 && c.text === 'Tall Mosaic')
+		expect(headerTitle?.opts?.angle).toBeUndefined()
+		expect(recorder.textCalls.some((c) => c.text.includes('Page 1 of 1'))).toBe(true)
+
+		const hugeGrid: MosaicGrid = Array.from({length: 220}, () => Array(320).fill(black))
+		await exportVectorPdf({
+			mode: 'cross-stitch',
+			title: 'Wall Mural',
+			grid: hugeGrid,
+			summary: [{...black, count: 70400, meters: '580.00', skeins: 73}],
+		})
+
+		expect(recorder.pages[0]).toEqual({format: 'a0', orientation: 'landscape'})
+		expect(recorder.savedFilename).toBe('pattern-cross-stitch-320x220-A0.pdf')
+	})
+
+	it('fits 34 material rows on one portrait page and splits 35 into 18 + 17', async() => {
+		const {exportVectorPdf} = await import('./pdfExporter')
+		const black: PaletteColor = {id: 1, name: 'Black', hex: '#111111', symbol: '■'}
+		const grid: MosaicGrid = [[black]]
+
+		const makeRows = (count: number): ColorRequirement[] =>
+			Array.from({length: count}, (_, i) => ({
+				id: i + 1,
+				code: `ID ${i + 1}`,
+				name: `Tile ${i + 1}`,
+				hex: '#224466',
+				symbol: '■',
+				count: 10,
+				meters: '0.10',
+				skeins: 1,
+			}))
+
+		await exportVectorPdf({
+			mode: 'studs',
+			title: 'Boundary 34',
+			grid,
+			summary: makeRows(34),
+		})
+
+		expect(recorder.pages).toEqual([
+			{format: 'a4', orientation: 'portrait'},
+			{format: 'a4', orientation: 'portrait'},
+		])
+
+		await exportVectorPdf({
+			mode: 'studs',
+			title: 'Boundary 35',
+			grid,
+			summary: makeRows(35),
+		})
+
+		expect(recorder.pages).toEqual([
+			{format: 'a4', orientation: 'portrait'},
+			{format: 'a4', orientation: 'portrait'},
+			{format: 'a4', orientation: 'portrait'},
+		])
+
+		const isMaterialRow = (text: string) => /^\[ID \d+\] Tile \d+$/.test(text)
+		const page2Rows = recorder.textCalls.filter((c) => c.page === 2 && isMaterialRow(c.text))
+		const page3Rows = recorder.textCalls.filter((c) => c.page === 3 && isMaterialRow(c.text))
+		expect(page2Rows).toHaveLength(18)
+		expect(page3Rows).toHaveLength(17)
+	})
+
+	it('keeps an empty DOTS parts list to a single materials sheet without splitting', async() => {
+		const {exportVectorPdf} = await import('./pdfExporter')
+		const azure: PaletteColor = {id: 1, name: 'Azure', hex: '#68C3E2', symbol: '●'}
+
+		await exportVectorPdf({
+			mode: 'dots',
+			title: 'Empty DOTS List',
+			grid: [[azure]],
+			summary: [],
+			dotsPlacements: [],
+			dotsParts: [],
+		})
+
+		expect(recorder.pages).toEqual([
+			{format: 'a4', orientation: 'portrait'},
+			{format: 'a4', orientation: 'portrait'},
+		])
+		expect(recorder.textCalls.some((c) => c.text.includes('Page 2 of 2'))).toBe(true)
+	})
 })

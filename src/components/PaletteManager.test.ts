@@ -10,7 +10,7 @@ describe('PaletteManager', () => {
 				palette: [{id: 1, name: 'White', hex: '#FFFFFF', symbol: '○'}],
 				hasImage: false,
 				useDithering: true,
-				minColourCount: 1,
+				minColorCount: 1,
 			},
 		})
 
@@ -32,7 +32,7 @@ describe('PaletteManager', () => {
 				palette: [{id: 1, name: 'White', hex: '#FFFFFF', symbol: '○'}],
 				hasImage: true,
 				useDithering: true,
-				minColourCount: 1,
+				minColorCount: 1,
 			},
 		})
 
@@ -53,7 +53,7 @@ describe('PaletteManager', () => {
 				],
 				hasImage: true,
 				useDithering: true,
-				minColourCount: 1,
+				minColorCount: 1,
 			},
 		})
 
@@ -75,5 +75,30 @@ describe('PaletteManager', () => {
 
 		await wrapper.get('button.remove-btn').trigger('click')
 		expect(wrapper.emitted('remove-color')?.[0]).toEqual([1])
+	})
+
+	it('rejects whitespace-only names and forwards blank symbols for fallback handling', async() => {
+		const wrapper = mount(PaletteManager, {
+			props: {
+				palette: [{id: 1, name: 'White', hex: '#FFFFFF', symbol: '○'}],
+				hasImage: true,
+				useDithering: true,
+				minColorCount: 1,
+			},
+		})
+
+		const form = wrapper.get('form')
+		const nameInput = form.get('input[placeholder*="name"]')
+		const symbolInput = form.get('input[maxlength="1"]')
+
+		await nameInput.setValue('   ')
+		await form.trigger('submit')
+		expect(wrapper.emitted('add-color')).toBeUndefined()
+
+		await nameInput.setValue('Seafoam')
+		await symbolInput.setValue('')
+		await form.trigger('submit')
+
+		expect(wrapper.emitted('add-color')?.[0]).toEqual(['Seafoam', '#FF6600', '', ''])
 	})
 })

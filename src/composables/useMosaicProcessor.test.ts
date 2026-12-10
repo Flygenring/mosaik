@@ -48,4 +48,26 @@ describe('useMosaicProcessor', () => {
 		])
 		expect(proc.colorSummary.value.every((item) => item.skeins >= 1)).toBe(true)
 	})
+	it('treats zero, negative, and NaN thresholds as no pruning', () => {
+		const proc = useMosaicProcessor()
+		const [first, second] = proc.palette.value
+
+		proc.gridData.value = [[first, first, second]]
+
+		for(const badThreshold of [0, -3, Number.NaN]) {
+			proc.minColorCount.value = badThreshold
+			expect(proc.gridData.value[0].map((c) => c.id)).toEqual([first.id, first.id, second.id])
+		}
+	})
+
+	it('omits removed palette IDs from colour requirements even before reprocessing', () => {
+		const proc = useMosaicProcessor()
+		const [first, second] = proc.palette.value
+
+		proc.gridData.value = [[first, second]]
+		proc.removeColor(second.id)
+
+		// Documents current behaviour: summary tracks active palette IDs only
+		expect(proc.colorSummary.value.map((item) => item.id)).toEqual([first.id])
+	})
 })
