@@ -1,13 +1,27 @@
 <script setup lang="ts">
-import {ref} from 'vue'
+import {defineAsyncComponent, onMounted, ref} from 'vue'
 import type {OutputMode} from './types/mosaic'
 import {useMosaicProcessor} from './composables/useMosaicProcessor'
+import {preloadPdfExporter} from './composables/usePdfExport'
 import ImageControls from './components/ImageControls.vue'
 import PaletteManager from './components/PaletteManager.vue'
 import MosaicView from './components/MosaicView.vue'
-import StudTemplateView from './components/StudTemplateView.vue'
-import DotsTemplateView from './components/DotsTemplateView.vue'
-import CrossStitchView from './components/CrossStitchView.vue'
+
+const StudTemplateView = defineAsyncComponent(() => import('./components/StudTemplateView.vue'))
+const DotsTemplateView = defineAsyncComponent(() => import('./components/DotsTemplateView.vue'))
+const CrossStitchView = defineAsyncComponent(() => import('./components/CrossStitchView.vue'))
+
+onMounted(() => {
+	const schedulePreload = () => {
+		preloadPdfExporter()
+	}
+
+	if('requestIdleCallback' in window) {
+		window.requestIdleCallback(schedulePreload, {timeout: 2500})
+	} else {
+		setTimeout(schedulePreload, 1500)
+	}
+})
 
 const activeTab = ref<OutputMode>('mosaic')
 
