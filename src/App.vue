@@ -16,6 +16,8 @@ const StudTemplateView = defineAsyncComponent(() => import('./components/StudTem
 const DotsTemplateView = defineAsyncComponent(() => import('./components/DotsTemplateView.vue'))
 const CrossStitchView = defineAsyncComponent(() => import('./components/CrossStitchView.vue'))
 
+const AboutView = defineAsyncComponent(() => import('./components/AboutView.vue'))
+
 onMounted(() => {
 	const schedulePreload = () => {
 		preloadPdfExporter()
@@ -29,6 +31,8 @@ onMounted(() => {
 })
 
 const activeTab = ref<OutputMode>('mosaic')
+const showAbout = ref(false)
+const GITHUB_REPO_URL = 'https://github.com/Flygenring/mosaik'
 
 const {
 	imageSrc,
@@ -60,31 +64,75 @@ function handleLoadPreset(preset: PresetPalette): void {
 	<main class="container">
 		<header>
 			<div class="logo-frame">
-				<img :src="logoUrl" alt="Cross-Stitch M Logo" class="brand-logo"/>
+				<img :src="logoUrl" alt="Mosaik cross-stitch M logo" class="brand-logo"/>
 			</div>
-			<div>
-				<h1>mosaik</h1>
-				<p>Turn digital images into patterns for regular mosaics, needlepoint, bead weaving, and other, grid and
-					dot-based crafting.</p>
+
+			<h1>mosaik</h1>
+
+			<div class="header-actions">
+				<button
+					type="button"
+					:class="{ primary: showAbout }"
+					:aria-pressed="showAbout"
+					@click="showAbout = !showAbout"
+				>
+					{{ showAbout ? 'Editor' : 'About' }}
+				</button>
+				<a
+					class="header-link"
+					:href="GITHUB_REPO_URL"
+					target="_blank"
+					rel="noopener noreferrer"
+				>
+					<svg
+						class="github-icon"
+						viewBox="0 0 16 16"
+						width="16"
+						height="16"
+						fill="currentColor"
+						aria-hidden="true"
+					>
+						<path
+							d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38
+							0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13
+							-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66
+							.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15
+							-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09
+							2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82
+							2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01
+							2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"
+						/>
+					</svg>
+					GitHub
+				</a>
 			</div>
+
+			<p class="subtitle">
+				Turn digital images into patterns for regular mosaics, needlepoint, bead weaving, and other
+				grid and dot-based crafting.
+			</p>
 		</header>
 
-		<ImageControls
-			v-model:grid-width="gridWidth"
-			@file-selected="setImageFile"
-			@update-settings="processImage"
-		/>
+		<AboutView v-if="showAbout" @close="showAbout = false"/>
 
-		<PaletteManager
-			v-model:use-dithering="useDithering"
-			v-model:min-color-count="minColorCount"
-			:palette="palette"
-			:has-image="Boolean(imageSrc)"
-			@load-preset="handleLoadPreset"
-			@extract-palette="autoExtractPalette"
-			@add-color="addColor"
-			@remove-color="removeColor"
-		/>
+		<div v-show="!showAbout">
+			<ImageControls
+				v-model:grid-width="gridWidth"
+				@file-selected="setImageFile"
+				@update-settings="processImage"
+			/>
+
+			<PaletteManager
+				v-model:use-dithering="useDithering"
+				v-model:min-color-count="minColorCount"
+				:palette="palette"
+				:has-image="Boolean(imageSrc)"
+				@load-preset="handleLoadPreset"
+				@extract-palette="autoExtractPalette"
+				@add-color="addColor"
+				@remove-color="removeColor"
+			/>
+		</div>
 
 		<section v-if="gridData.length" class="workspace">
 			<nav class="tabs">
@@ -156,10 +204,60 @@ function handleLoadPreset(preset: PresetPalette): void {
 }
 
 header {
+	display: grid;
+	grid-template-columns: auto minmax(0, 1fr) auto;
+	grid-template-areas:
+		'logo title actions'
+		'logo subtitle subtitle';
+	align-items: center;
+	column-gap: 1rem;
+	row-gap: 0.25rem;
+	margin-bottom: 1.5rem;
+}
+
+.logo-frame {
+	grid-area: logo;
+	align-self: start;
+}
+
+header h1 {
+	grid-area: title;
+	margin: 0;
+}
+
+.subtitle {
+	grid-area: subtitle;
+	margin: 0;
+	color: #4b5563;
+}
+
+.header-actions {
+	grid-area: actions;
 	display: flex;
 	align-items: center;
-	gap: 1rem;
-	margin-bottom: 1.5rem;
+	gap: 0.5rem;
+}
+
+.header-link {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.4rem;
+	border: 1px solid #d1d5db;
+	background: #ffffff;
+	color: #1f2937;
+	padding: 0.45rem 0.9rem;
+	border-radius: 6px;
+	font-size: 0.9rem;
+	text-decoration: none;
+	transition: background 0.15s;
+}
+
+.header-link:hover {
+	background: #f3f4f6;
+}
+
+.github-icon {
+	flex-shrink: 0;
 }
 
 .logo-frame {

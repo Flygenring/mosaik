@@ -105,4 +105,29 @@ describe('App', () => {
 		expect(wrapper.text()).toContain('LEGO DOTS Parts Summary')
 	})
 
+	it('toggles the About page without losing the active output tab and links to GitHub', async() => {
+		const {default: App} = await import('./App.vue')
+		const wrapper = mount(App)
+
+		const githubLink = wrapper.get('header a')
+		expect(githubLink.attributes('target')).toBe('_blank')
+		expect(githubLink.attributes('rel')).toContain('noopener')
+
+		const dotsTab = wrapper.findAll('nav button').find((b) => b.text().includes('DOTS'))
+		await dotsTab?.trigger('click')
+
+		const aboutBtn = wrapper.findAll('header button').find((b) => b.text() === 'About')
+		await aboutBtn?.trigger('click')
+
+		await vi.waitFor(() => {
+			expect(wrapper.text()).toContain('About Mosaik')
+		})
+
+		const backBtn = wrapper.findAll('button').find((b) => b.text() === 'Back to editor')
+		await backBtn?.trigger('click')
+
+		await vi.waitFor(() => {
+			expect(wrapper.text()).toContain('LEGO DOTS Parts Summary')
+		})
+	})
 })
