@@ -34,6 +34,7 @@ const {
 	imageSrc,
 	gridWidth,
 	useDithering,
+	minColourCount,
 	fabricCount,
 	strandCount,
 	palette,
@@ -76,6 +77,7 @@ function handleLoadPreset(preset: PresetPalette): void {
 
 		<PaletteManager
 			v-model:use-dithering="useDithering"
+			v-model:min-colour-count="minColourCount"
 			:palette="palette"
 			:has-image="Boolean(imageSrc)"
 			@load-preset="handleLoadPreset"

@@ -24,6 +24,7 @@ vi.mock('./composables/useMosaicProcessor', () => ({
 		imageSrc: ref('data:image/png;base64,stub'),
 		gridWidth: ref(36),
 		useDithering: ref(true),
+		minColourCount: ref(1),
 		fabricCount: ref(14),
 		strandCount: ref(2),
 		palette: ref([blue]),

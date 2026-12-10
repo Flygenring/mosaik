@@ -10,6 +10,7 @@ describe('PaletteManager', () => {
 				palette: [{id: 1, name: 'White', hex: '#FFFFFF', symbol: '○'}],
 				hasImage: false,
 				useDithering: true,
+				minColourCount: 1,
 			},
 		})
 
@@ -31,6 +32,7 @@ describe('PaletteManager', () => {
 				palette: [{id: 1, name: 'White', hex: '#FFFFFF', symbol: '○'}],
 				hasImage: true,
 				useDithering: true,
+				minColourCount: 1,
 			},
 		})
 
@@ -51,6 +53,7 @@ describe('PaletteManager', () => {
 				],
 				hasImage: true,
 				useDithering: true,
+				minColourCount: 1,
 			},
 		})
 

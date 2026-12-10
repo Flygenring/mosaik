@@ -4,6 +4,7 @@ import type {PaletteColor, PresetPalette} from '../types/mosaic'
 import {PRESET_PALETTES} from '../data/presetPalettes'
 
 const useDithering = defineModel<boolean>('useDithering', {required: true})
+const minColourCount = defineModel<number>('minColourCount', {required: true})
 
 defineProps<{
 	palette: PaletteColor[];
@@ -92,6 +93,12 @@ function submitColor() {
 						@change="emit('update-settings')"
 					/>
 					<span>Use Floyd-Steinberg Dithering for smoother gradients</span>
+				</label>
+
+				<label>
+					<strong>Drop colours used fewer than:</strong>
+					<input v-model.number="minColourCount" type="number" min="1" max="50" class="num-input"/>
+					<span>{{ minColourCount === 1 ? 'time (off)' : 'times' }}</span>
 				</label>
 			</div>
 		</div>

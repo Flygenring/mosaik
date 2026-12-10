@@ -2,12 +2,14 @@ import {computed, ref} from 'vue'
 import type {ColorRequirement, MosaicGrid, PaletteColor, PresetPalette} from '../types/mosaic'
 import {PRESET_PALETTES} from '../data/presetPalettes'
 import {clampByte, extractDominantPalette, findClosestColor, hexToRgb} from '../utils/colorMath'
+import {pruneRareColours} from '../utils/pruneRareColours'
 
 export function useMosaicProcessor() {
 	const imageSrc = ref<string | null>(null)
 	const loadedImageElement = ref<HTMLImageElement | null>(null)
 	const gridWidth = ref<number>(36)
 	const useDithering = ref<boolean>(false)
+	const minColourCount = ref<number>(1) // 1 keeps every colour used at least once
 	const fabricCount = ref<number>(14)
 	const strandCount = ref<number>(2)
 
@@ -16,7 +18,13 @@ export function useMosaicProcessor() {
 		PRESET_PALETTES[0].colors.map((c, i) => ({...c, id: i + 1}))
 	)
 
-	const gridData = ref<MosaicGrid>([])
+	const rawGridData = ref<MosaicGrid>([])
+	const gridData = computed<MosaicGrid>({
+		get: () => pruneRareColours(rawGridData.value, Math.max(1, Number(minColourCount.value) || 1)),
+		set: (next) => {
+			rawGridData.value = next
+		},
+	})
 
 	function loadPresetPalette(preset: PresetPalette): void {
 		palette.value = preset.colors.map((c, idx) => ({
@@ -176,6 +184,7 @@ export function useMosaicProcessor() {
 		imageSrc,
 		gridWidth,
 		useDithering,
+		minColourCount,
 		fabricCount,
 		strandCount,
 		palette,
