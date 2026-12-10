@@ -1,4 +1,97 @@
 # mosaik
 Turn digital images into patterns for regular mosaics, needlepoint, bead weaving, and other, grid and dot-based crafting.
 
-For now it lives at https://bonusviden.dk/mosaik/.
+For the time being it lives at https://bonusviden.dk/mosaik/.
+
+Everything runs in the browser — uploaded images never leave your device.
+
+## Notes on trademarks
+Preset names and codes are for pattern reference only; this project is not affiliated with or endorsed by DMC, Coats/Anchor, or any toy manufacturer.
+
+## Features
+- **Four pattern outputs**
+  - **Normal Mosaic**: square tiles with subtle grout lines.
+  - **1×1 Round Tile Template**: circular tiles on a dark baseplate with a colour-by-colour parts count.
+  - **DOTS (Multi-Shape)**: combines `2×2` round tiles, `1×1` quarter-circle tiles for corners, `1×1` square tiles, and `1×1` round tiles, with a parts list grouped by colour and shape.
+  - **Cross-Stitch Instructions**: symbol chart with bold `10×10` counting lines, configurable Aida fabric count (`11`, `14`, `16`, `18`), strand count (`2` or `3`), and estimated thread length in metres plus `8 m` skeins.
+- **Colour control**
+  - Grouped presets for **DMC** and **Anchor** embroidery floss (minimal and expanded sets), **1×1 round tile** mosaics, **DOTS**, and **monochrome / grayscale**. Loading a craft-specific preset switches to that output view automatically.
+  - Custom colour editor with optional code, hex picker, and chart symbol.
+  - Automatic palette extraction from the uploaded image using k-means clustering.
+  - Toggleable **Floyd-Steinberg dithering**.
+  - Rare-colour pruning (`minColourCount`) to drop stray colours—and in DOTS mode, fold or drop sparse shapes before dropping whole colours.
+- **PNG and vector PDF export**
+  - PNG exports bundle the pattern with its parts list or floss key.
+  - Vector PDFs draw shapes, grid lines, tables, and UTF-8 chart symbols directly rather than embedding a screenshot.
+  - Pattern pages pick portrait or landscape automatically and step up through **ISO A4 → A0** as needed.
+  - Parts and floss lists start on a new **ISO A4 portrait** page, repeat table headers across pages, aim for roughly 4/5 fill on earlier pages, and place title, date, and `Page X of Y` along each page's shorter edge.
+
+## How to use it
+1. **Load an image** with the file picker, or click the sample image button to try the built-in stitched `M`.
+2. **Set the grid width** (`16`–`80` units). Height scales to match the image's aspect ratio.
+3. **Choose or build a palette**:
+   - Pick a preset and click **Load Preset**,
+   - extract `2`–`24` colours from the image, or
+   - add and remove individual swatches.
+4. **Tidy the result** by toggling Floyd-Steinberg dithering or raising the minimum count to drop one-off specks.
+5. **Inspect an output tab** and adjust mode-specific options:
+   - In **DOTS**, toggle `1×1` quarter-circle corner smoothing and `2×2` block merging.
+   - In **Cross-Stitch**, set your Aida count and strand count.
+6. **Export** as PNG or vector PDF. The PDF engine preloads in the background once the app is idle so exports start without a long pause.
+
+## Tips and tricks
+- **Turn dithering off for irregular tiles.**  
+  Error diffusion breaks flat regions into speckles, which stops `2×2` merges and quarter-circle corners from forming.
+- **Start with a minimal preset.**  
+  Six colours read far better at `24`–`36` units wide than sixteen; step up only where faces, lettering, or shading collapse.
+- **Crop tightly before uploading.**  
+  At `32` units wide, background clutter eats half your budget of tiles or stitches.
+- **Raise the minimum count one step at a time.**  
+  Setting it to `2` or `3` clears stray highlights without flattening small details like eyes. In tile mode, a lone `2×2` tile (`4` cells) still counts as `1` tile, so raising the threshold trims single-piece shapes too.
+- **Treat thread numbers as shopping estimates.**  
+  The formula assumes `(4 / Aida count)` inches per stitch scaled by `strands / 2` plus a `15%` buffer for starting and ending, rounded up to `8 m` skeins. Travelling far across the fabric burns more floss.
+- **Mind custom symbols in PDFs.**  
+  Common geometric symbols work out of the box once the Noto `.ttf` files are in `public/fonts/`. If you paste an obscure glyph, check the exported PDF before printing.
+
+## Local development
+Requirements: Node.js and `pnpm`.
+
+```bash
+pnpm install
+pnpm run dev
+```
+
+### Project layout
+```text
+public/
+└── fonts/                  # Noto Sans & Noto Sans Symbols 2 (.ttf)
+src/
+├── assets/                 # Bundled logo image
+├── components/             # Controls, palette manager, and output views
+├── composables/            # Image processing and background PDF export
+├── data/                   # Preset palettes (DMC, Anchor, round tiles, DOTS, grayscale)
+├── types/                  # Shared TypeScript interfaces
+└── utils/                  # Colour math, rare-colour pruning, DOTS layout, canvas & PDF export
+```
+
+### Scripts
+| Command | Purpose |
+| :--- | :--- |
+| `pnpm run dev` | Start the Vite dev server |
+| `pnpm run build` | Type-check app code (`vue-tsc -b`) and build `dist/` |
+| `pnpm run preview` | Serve `dist/` locally |
+| `pnpm run test` | Run Vitest in watch mode |
+| `pnpm run test:run` | Run the Vitest suite once |
+| `pnpm run test:typecheck` | Type-check app code, `.vue` templates, and `*.test.ts` |
+
+### Notes on assets, deployment, and testing
+The Vite build uses `base: './'`, bundles CSS into a single stylesheet, tries to separate out vendor code in individual chunks (e.g. `vue` and `jspdf`, and should work from either a subdomain (`https://mosaik.example.com`) or subdirectory (`https://example.com/mosaik`) without rebuilding.
+
+- Keep subdirectory URLs ending with a trailing slash (for example `/mosaik/`, not `/mosaik`) so relative paths resolve inside that folder.
+- Keep image assets imported through Vite rather than referenced from `/`.
+- Keep the two OFL-licensed font files in `public/fonts/` so they stay out of the JavaScript bundles:
+  - `public/fonts/NotoSans-Regular.ttf`
+  - `public/fonts/NotoSansSymbols2-Regular.ttf`
+
+Automated tests cover colour matching, rare-colour pruning, tiling invariants, composable state, component wiring, and PDF pagination/layout.  
+Canvas rasterisation itself is left to the browser.
