@@ -39,8 +39,8 @@ let cachedNotoSansBase64: string | null = null
 let cachedNotoSymbolsBase64: string | null = null
 
 function publicAssetUrl(relativePath: string): string {
-	const cleanPath = relativePath.replace(/^\/+/, '');
-	return new URL(cleanPath, document.baseURI).href;
+	const cleanPath = relativePath.replace(/^\/+/, '')
+	return new URL(cleanPath, document.baseURI).href
 }
 
 async function fetchFontAsBase64(url: string): Promise<string> {
@@ -322,7 +322,12 @@ export async function exportVectorPdf(options: VectorPdfOptions): Promise<void> 
 
 		const totalRows = mode === 'dots' ? dotsParts.length : summary.length
 		const pageCount = Math.max(1, Math.ceil(totalRows / firstPageRows))
-		const rowsPerPage = Math.max(1, Math.ceil(totalRows / pageCount))
+		// Aim for ~4/5 full on earlier pages without adding an extra page
+		const preferredRowsPerPage = Math.max(1, Math.round(firstPageRows * 0.8))
+		const rowsPerPage =
+			pageCount === 1
+				? firstPageRows
+				: Math.min(firstPageRows, Math.max(Math.ceil(totalRows / pageCount), preferredRowsPerPage))
 
 		let cursorY = drawMaterialsTableHeader(startY + sectionHeadingHeightMm, listWidth)
 		doc.setFontSize(9)

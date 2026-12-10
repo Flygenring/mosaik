@@ -142,8 +142,8 @@ describe('exportVectorPdf', () => {
 
 		const page2Rows = recorder.textCalls.filter((c) => c.page === 2 && c.text.includes('Shade '))
 		const page3Rows = recorder.textCalls.filter((c) => c.page === 3 && c.text.includes('Shade '))
-		expect(page2Rows).toHaveLength(19)
-		expect(page3Rows).toHaveLength(19)
+		expect(page2Rows).toHaveLength(27)
+		expect(page3Rows).toHaveLength(11)
 
 		// Shorter edge header on landscape page 1 uses angle: 90
 		const rotatedTitle = recorder.textCalls.find((c) => c.page === 1 && c.text === 'Wide Chart')
@@ -181,7 +181,7 @@ describe('exportVectorPdf', () => {
 		expect(recorder.savedFilename).toBe('pattern-cross-stitch-320x220-A0.pdf')
 	})
 
-	it('fits 34 material rows on one portrait page and splits 35 into 18 + 17', async() => {
+	it('fits 34 material rows on one portrait page and splits 35 into 27 + 8', async() => {
 		const {exportVectorPdf} = await import('./pdfExporter')
 		const black: PaletteColor = {id: 1, name: 'Black', hex: '#111111', symbol: '■'}
 		const grid: MosaicGrid = [[black]]
@@ -226,8 +226,8 @@ describe('exportVectorPdf', () => {
 		const isMaterialRow = (text: string) => /^\[ID \d+\] Tile \d+$/.test(text)
 		const page2Rows = recorder.textCalls.filter((c) => c.page === 2 && isMaterialRow(c.text))
 		const page3Rows = recorder.textCalls.filter((c) => c.page === 3 && isMaterialRow(c.text))
-		expect(page2Rows).toHaveLength(18)
-		expect(page3Rows).toHaveLength(17)
+		expect(page2Rows).toHaveLength(27)
+		expect(page3Rows).toHaveLength(8)
 	})
 
 	it('keeps an empty DOTS parts list to a single materials sheet without splitting', async() => {
