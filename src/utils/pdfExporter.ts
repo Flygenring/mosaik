@@ -38,6 +38,11 @@ export interface VectorPdfOptions {
 let cachedNotoSansBase64: string | null = null
 let cachedNotoSymbolsBase64: string | null = null
 
+function publicAssetUrl(relativePath: string): string {
+	const cleanPath = relativePath.replace(/^\/+/, '');
+	return new URL(cleanPath, document.baseURI).href;
+}
+
 async function fetchFontAsBase64(url: string): Promise<string> {
 	const response = await fetch(url)
 	if(!response.ok) {
@@ -56,10 +61,10 @@ async function fetchFontAsBase64(url: string): Promise<string> {
 async function registerUtf8Fonts(doc: jsPDF): Promise<boolean> {
 	try {
 		if(!cachedNotoSansBase64) {
-			cachedNotoSansBase64 = await fetchFontAsBase64('./fonts/NotoSans-Regular.ttf')
+			cachedNotoSansBase64 = await fetchFontAsBase64(publicAssetUrl('fonts/NotoSans-Regular.ttf'))
 		}
 		if(!cachedNotoSymbolsBase64) {
-			cachedNotoSymbolsBase64 = await fetchFontAsBase64('./fonts/NotoSansSymbols2-Regular.ttf')
+			cachedNotoSymbolsBase64 = await fetchFontAsBase64(publicAssetUrl('fonts/NotoSansSymbols2-Regular.ttf'))
 		}
 
 		doc.addFileToVFS('NotoSans-Regular.ttf', cachedNotoSansBase64)
@@ -136,7 +141,7 @@ function drawShortEdgeHeader(
 ): void {
 	const pageW = doc.internal.pageSize.getWidth()
 	const pageH = doc.internal.pageSize.getHeight()
-	const rightText = `${meta.createdDate}  •  Page ${pageNumber} of ${totalPages}`
+	const rightText = `${meta.createdDate} • Page ${pageNumber} of ${totalPages}`
 
 	doc.setFont(textFont, 'normal')
 

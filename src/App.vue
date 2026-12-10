@@ -1,8 +1,13 @@
 <script setup lang="ts">
 import {defineAsyncComponent, onMounted, ref} from 'vue'
+
 import type {OutputMode} from './types/mosaic'
+
+import logoUrl from './assets/logo-m.png'
+
 import {useMosaicProcessor} from './composables/useMosaicProcessor'
 import {preloadPdfExporter} from './composables/usePdfExport'
+
 import ImageControls from './components/ImageControls.vue'
 import PaletteManager from './components/PaletteManager.vue'
 import MosaicView from './components/MosaicView.vue'
@@ -47,7 +52,7 @@ const {
 	<main class="container">
 		<header>
 			<div class="logo-frame">
-				<img src="/logo-m.png" alt="Cross-Stitch M Logo" class="brand-logo"/>
+				<img :src="logoUrl" alt="Cross-Stitch M Logo" class="brand-logo"/>
 			</div>
 			<div>
 				<h1>mosaik</h1>

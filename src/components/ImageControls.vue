@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import sampleUrl from '../assets/nyan-cat.jpg'
+
 const gridWidth = defineModel<number>('gridWidth', {required: true})
 
 const emit = defineEmits<{
@@ -13,7 +15,7 @@ function onFileChange(event: Event) {
 }
 
 async function loadSampleImage() {
-	const response = await fetch('nyan-cat.jpg')
+	const response = await fetch(sampleUrl)
 	const blob = await response.blob()
 	const file = new File([blob], 'nyan-cat.jpg', {type: blob.type || 'image/jpg'})
 	emit('file-selected', file)

@@ -1,6 +1,8 @@
 /// <reference types="vite/client" />
 
-declare module '*.css';
+declare module '*.css'
+declare module '*.jpg'
+declare module '*.png'
 
 declare module '*.vue' {
 	import type {DefineComponent} from 'vue'
