@@ -19,7 +19,7 @@ describe('DotsTemplateView', () => {
 		expect(wrapper.text()).toContain('1 Tiles Total')
 
 		const checkboxes = wrapper.findAll('input[type="checkbox"]')
-		await checkboxes[1].setValue(false) // Turn off 2x2 merging
+		await checkboxes[0].setValue(false) // Turn off 2×2 Round
 
 		expect(wrapper.text()).toContain('4 Tiles Total')
 	})

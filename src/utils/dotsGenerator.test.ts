@@ -1,10 +1,13 @@
 import {describe, expect, it} from 'vitest'
-import type {MosaicGrid, PaletteColor} from '../types/mosaic'
-import {generateDotsLayout, optimiseDotsLayout, summarizeDotsParts} from './dotsGenerator'
-
+import type {DotsEnabledShapes, MosaicGrid, PaletteColor} from '../types/mosaic'
+import {DEFAULT_DOTS_SHAPES, generateDotsLayout, optimiseDotsLayout, summarizeDotsParts} from './dotsGenerator'
 
 const A: PaletteColor = {id: 1, name: 'Azure', hex: '#68C3E2', symbol: '●'}
 const B: PaletteColor = {id: 2, name: 'Coral', hex: '#FF6D70', symbol: '♥'}
+
+function shapes(overrides: Partial<DotsEnabledShapes>): DotsEnabledShapes {
+	return {...DEFAULT_DOTS_SHAPES, ...overrides}
+}
 
 function assertExactCoverage(grid: MosaicGrid, placements: ReturnType<typeof generateDotsLayout>, matchInputColors = true) {
 	const rows = grid.length
@@ -38,7 +41,7 @@ describe('dotsGenerator', () => {
 			[A, A],
 		]
 
-		const layout = generateDotsLayout(grid, true, true)
+		const layout = generateDotsLayout(grid)
 		assertExactCoverage(grid, layout)
 		expect(layout).toHaveLength(1)
 		expect(layout[0].shape).toBe('2x2-round')
@@ -52,7 +55,7 @@ describe('dotsGenerator', () => {
 			[B, B, B, A],
 		]
 
-		const layout = generateDotsLayout(grid, true, false)
+		const layout = generateDotsLayout(grid, shapes({round2x2: false}))
 		assertExactCoverage(grid, layout)
 
 		const aTiles = layout.filter((t) => t.color.id === A.id)
@@ -60,13 +63,43 @@ describe('dotsGenerator', () => {
 		expect(aTiles.find((t) => t.x === 3 && t.y === 3)?.shape).toBe('1x1-round')
 	})
 
-	it('groups summary counts by colour and shape', () => {
+	it('uses 1x1-round tiles across the grid when 1x1-square is disabled', () => {
 		const grid: MosaicGrid = [
 			[A, A, B],
 			[A, A, B],
 		]
 
-		const layout = generateDotsLayout(grid, true, true)
+		const layout = generateDotsLayout(
+			grid,
+			shapes({round2x2: false, quarter1x1: false, square1x1: false, round1x1: true})
+		)
+		assertExactCoverage(grid, layout)
+		expect(layout.every((t) => t.shape === '1x1-round')).toBe(true)
+	})
+
+	it('still covers every cell if the user unchecks all four shape boxes', () => {
+		const grid: MosaicGrid = [
+			[A, A],
+			[B, A],
+		]
+
+		const layout = generateDotsLayout(grid, {
+			round2x2: false,
+			quarter1x1: false,
+			square1x1: false,
+			round1x1: false,
+		})
+		assertExactCoverage(grid, layout)
+		expect(layout).toHaveLength(4)
+	})
+
+	it('groups summary counts by color and shape', () => {
+		const grid: MosaicGrid = [
+			[A, A, B],
+			[A, A, B],
+		]
+
+		const layout = generateDotsLayout(grid)
 		assertExactCoverage(grid, layout)
 
 		const parts = summarizeDotsParts(layout)
@@ -83,7 +116,7 @@ describe('dotsGenerator', () => {
 			[A, A, A],
 		]
 
-		const layout = optimiseDotsLayout(grid, false, true, 2)
+		const layout = optimiseDotsLayout(grid, shapes({quarter1x1: false}), 2)
 		assertExactCoverage(grid, layout)
 
 		const aParts = summarizeDotsParts(layout).filter((p) => p.color.id === A.id)
@@ -101,7 +134,7 @@ describe('dotsGenerator', () => {
 			[A, A, B, B],
 		]
 
-		const layout = optimiseDotsLayout(grid, false, true, 3)
+		const layout = optimiseDotsLayout(grid, shapes({quarter1x1: false}), 3)
 		assertExactCoverage(grid, layout, false)
 
 		expect(layout.every((t) => t.color.id === A.id)).toBe(true)
@@ -123,7 +156,7 @@ describe('dotsGenerator', () => {
 			[A, A, A, paleAzure],
 		]
 
-		const layout = optimiseDotsLayout(grid, false, true, 2)
+		const layout = optimiseDotsLayout(grid, shapes({quarter1x1: false}), 2)
 		assertExactCoverage(grid, layout, false)
 
 		expect(layout).toHaveLength(4)
@@ -146,7 +179,7 @@ describe('dotsGenerator', () => {
 			[A, paleAzure, B, B],
 		]
 
-		const layout = optimiseDotsLayout(grid, false, true, 2)
+		const layout = optimiseDotsLayout(grid, shapes({quarter1x1: false}), 2)
 		assertExactCoverage(grid, layout, false)
 
 		// Once paleAzure remaps to A, (0,2)-(1,3) forms a 2×2-round tile in A
@@ -164,7 +197,7 @@ describe('dotsGenerator', () => {
 			[B, B, B, B, B],
 		]
 
-		const layout = generateDotsLayout(grid, true, false)
+		const layout = generateDotsLayout(grid, shapes({round2x2: false}))
 		assertExactCoverage(grid, layout)
 
 		const shapeAt = (x: number, y: number) =>
@@ -187,12 +220,12 @@ describe('dotsGenerator', () => {
 		]
 
 		// All four quarter-circles share one part bucket (count = 4)
-		const kept = optimiseDotsLayout(grid, true, false, 4)
+		const kept = optimiseDotsLayout(grid, shapes({round2x2: false}), 4)
 		assertExactCoverage(grid, kept)
 		expect(kept.filter((t) => t.color.id === A.id && t.shape.startsWith('1x1-quarter-'))).toHaveLength(4)
 
 		// At threshold 5, those 4 quarter-circles fold into A's existing 1×1 squares
-		const folded = optimiseDotsLayout(grid, true, false, 5)
+		const folded = optimiseDotsLayout(grid, shapes({round2x2: false}), 5)
 		assertExactCoverage(grid, folded)
 		const aParts = summarizeDotsParts(folded).filter((p) => p.color.id === A.id)
 		expect(aParts).toEqual([
@@ -211,7 +244,7 @@ describe('dotsGenerator', () => {
 		]
 
 		// Before optimisation, A has 3 × 1x1-round and 2 × 1x1-square
-		const layout = optimiseDotsLayout(grid, false, false, 3)
+		const layout = optimiseDotsLayout(grid, shapes({round2x2: false, quarter1x1: false}), 3)
 		assertExactCoverage(grid, layout)
 
 		const aParts = summarizeDotsParts(layout).filter((p) => p.color.id === A.id)
@@ -227,7 +260,7 @@ describe('dotsGenerator', () => {
 		]
 
 		// A has 1 tile (2×2-round), B has 2 tiles (1×1-square); both fall below 5
-		const layout = optimiseDotsLayout(grid, false, true, 5)
+		const layout = optimiseDotsLayout(grid, shapes({quarter1x1: false}), 5)
 		assertExactCoverage(grid, layout, false)
 
 		// Ranking counts tiles rather than cells, so B (2 tiles) beats A (1 tile)
@@ -241,7 +274,7 @@ describe('dotsGenerator', () => {
 			[A, A, A],
 		]
 
-		const layout = generateDotsLayout(grid, false, true)
+		const layout = generateDotsLayout(grid, shapes({quarter1x1: false}))
 		assertExactCoverage(grid, layout)
 
 		const bigTile = layout.find((t) => t.shape === '2x2-round')
@@ -257,7 +290,7 @@ describe('dotsGenerator', () => {
 		]
 
 		for(const grid of grids) {
-			const layout = optimiseDotsLayout(grid, true, true, 2)
+			const layout = optimiseDotsLayout(grid, DEFAULT_DOTS_SHAPES, 2)
 			assertExactCoverage(grid, layout, false)
 			expect(layout.some((t) => t.shape === '2x2-round')).toBe(false)
 		}

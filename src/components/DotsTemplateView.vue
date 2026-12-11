@@ -1,9 +1,8 @@
 <script setup lang="ts">
-import {computed, onMounted, ref, watch} from 'vue'
-import type {MosaicGrid} from '../types/mosaic'
-import {optimiseDotsLayout, renderDotsCanvas, summarizeDotsParts,} from '../utils/dotsGenerator'
+import {computed, onMounted, reactive, ref, watch} from 'vue'
+import type {DotsEnabledShapes, MosaicGrid} from '../types/mosaic'
+import {DEFAULT_DOTS_SHAPES, optimiseDotsLayout, renderDotsCanvas, summarizeDotsParts,} from '../utils/dotsGenerator'
 import {usePdfExport} from '../composables/usePdfExport'
-
 
 const props = withDefaults(
 	defineProps<{
@@ -13,80 +12,39 @@ const props = withDefaults(
 	{minColorCount: 1}
 )
 
-const useQuarterTiles = ref(true)
-const use2x2Tiles = ref(true)
+const enabledShapes = reactive<DotsEnabledShapes>({...DEFAULT_DOTS_SHAPES})
 const canvasRef = ref<HTMLCanvasElement | null>(null)
 const {isExportingPdf, triggerPdfExport} = usePdfExport()
 
 const placements = computed(() =>
-	optimiseDotsLayout(props.grid, useQuarterTiles.value, use2x2Tiles.value, props.minColorCount)
+	optimiseDotsLayout(props.grid, enabledShapes, props.minColorCount)
 )
 
 const partsList = computed(() => summarizeDotsParts(placements.value))
 
-const totalTilesCount = computed(() =>
+const totalTiles = computed(() =>
 	partsList.value.reduce((sum, item) => sum + item.count, 0)
 )
 
 function draw() {
 	if(canvasRef.value && props.grid.length) {
-		renderDotsCanvas(canvasRef.value, props.grid, placements.value)
+		renderDotsCanvas(canvasRef.value, props.grid, placements.value, 22)
 	}
 }
 
-function downloadDotsPng() {
+function downloadPng() {
 	if(!canvasRef.value) return
-	const padding = 24
-	const lineHeight = 22
-	const headerHeight = 40
-	const legendHeight = partsList.value.length * lineHeight + 50
-
-	const exportCanvas = document.createElement('canvas')
-	exportCanvas.width = Math.max(canvasRef.value.width + padding * 2, 560)
-	exportCanvas.height = canvasRef.value.height + headerHeight + legendHeight + padding * 2
-
-	const ctx = exportCanvas.getContext('2d')
-	if(!ctx) return
-
-	ctx.fillStyle = '#ffffff'
-	ctx.fillRect(0, 0, exportCanvas.width, exportCanvas.height)
-
-	ctx.fillStyle = '#111827'
-	ctx.font = 'bold 18px system-ui, sans-serif'
-	ctx.fillText(`LEGO DOTS Multi-Shape Template (${totalTilesCount.value} total tiles)`, padding, padding + 18)
-
-	ctx.drawImage(canvasRef.value, padding, padding + headerHeight)
-
-	let cursorY = padding + headerHeight + canvasRef.value.height + 30
-	ctx.font = 'bold 14px system-ui, sans-serif'
-	ctx.fillText('Required DOTS Tiles by Colour & Shape:', padding, cursorY)
-	cursorY += 16
-
-	ctx.font = '13px monospace'
-	for(const item of partsList.value) {
-		cursorY += lineHeight
-		ctx.fillStyle = item.color.hex
-		ctx.fillRect(padding, cursorY - 12, 14, 14)
-		ctx.strokeStyle = '#333'
-		ctx.strokeRect(padding, cursorY - 12, 14, 14)
-
-		ctx.fillStyle = '#111827'
-		const codePrefix = item.color.code ? `[${item.color.code}] ` : ''
-		const line = `${(codePrefix + item.color.name).padEnd(28)} | ${item.shapeLabel.padEnd(24)} | Qty: ${item.count}`
-		ctx.fillText(line, padding + 24, cursorY)
-	}
-
 	const link = document.createElement('a')
-	link.download = 'lego-dots-template.png'
-	link.href = exportCanvas.toDataURL('image/png')
+	link.download = 'lego-dots-mosaic.png'
+	link.href = canvasRef.value.toDataURL('image/png')
 	link.click()
 }
 
-function downloadDotsPdf() {
+function downloadPdf() {
 	triggerPdfExport({
 		mode: 'dots',
-		title: 'LEGO DOTS Multi-Shape Template',
-		subtitle: `Grid: ${props.grid[0]?.length ?? 0} × ${props.grid.length} | Total Tiles: ${totalTilesCount.value}`,
+		title: 'LEGO DOTS Multi-Shape Pattern',
+		subtitle: `Grid: ${props.grid[0]?.length ?? 0} × ${props.grid.length} (${totalTiles.value} tiles)`,
 		grid: props.grid,
 		summary: [],
 		dotsPlacements: placements.value,
@@ -94,7 +52,7 @@ function downloadDotsPdf() {
 	})
 }
 
-watch([() => props.grid, useQuarterTiles, use2x2Tiles], draw, {deep: true})
+watch([() => props.grid, enabledShapes, () => props.minColorCount], draw, {deep: true})
 onMounted(draw)
 </script>
 
@@ -102,39 +60,47 @@ onMounted(draw)
 	<div>
 		<div class="toolbar">
 			<div class="dots-options">
-				<label class="checkbox-label">
-					<input type="checkbox" v-model="useQuarterTiles"/>
-					<span>Smooth diagonal edges with <strong>1×1 Quarter-Circles</strong></span>
+				<span class="options-label"><strong>Allowed shapes:</strong></span>
+				<label>
+					<input v-model="enabledShapes.round2x2" type="checkbox"/>
+					2×2 Round
 				</label>
-
-				<label class="checkbox-label">
-					<input type="checkbox" v-model="use2x2Tiles"/>
-					<span>Merge solid blocks into <strong>2×2 Round Tiles</strong></span>
+				<label>
+					<input v-model="enabledShapes.quarter1x1" type="checkbox"/>
+					1×1 Quarter-Circle
+				</label>
+				<label>
+					<input v-model="enabledShapes.square1x1" type="checkbox"/>
+					1×1 Square
+				</label>
+				<label>
+					<input v-model="enabledShapes.round1x1" type="checkbox"/>
+					1×1 Round
 				</label>
 			</div>
 
-			<p><em>Export DOTS Sheet ({{ totalTilesCount }} tiles)</em></p>
+			<p><em>Export DOTS Sheet ({{ totalTiles }} tiles)</em></p>
 			<div class="btn-group">
-				<button type="button" @click="downloadDotsPng">Export PNG</button>
-				<button :disabled="isExportingPdf" class="primary" type="button" @click="downloadDotsPdf">
-					{{ isExportingPdf ? 'Generating PDF...' : `Export Vector PDF (${totalTilesCount} tiles)` }}
+				<button type="button" @click="downloadPng">Export PNG</button>
+				<button type="button" class="primary" :disabled="isExportingPdf" @click="downloadPdf">
+					{{ isExportingPdf ? 'Generating PDF...' : 'Export Vector PDF' }}
 				</button>
 			</div>
 		</div>
 
 		<canvas ref="canvasRef"></canvas>
 
-		<h4>LEGO DOTS Parts Summary ({{ totalTilesCount }} Tiles Total)</h4>
+		<h4>LEGO DOTS Parts Summary ({{ totalTiles }} Tiles Total)</h4>
 		<table>
 			<thead>
 			<tr>
-				<th>Color</th>
-				<th>Tile Shape</th>
+				<th>Colour</th>
+				<th>Tile shape</th>
 				<th>Quantity</th>
 			</tr>
 			</thead>
 			<tbody>
-			<tr v-for="item in partsList" :key="item.key">
+			<tr v-for="(item, idx) in partsList" :key="`${item.color.id}-${item.shapeLabel}-${idx}`">
 				<td>
 					<span class="color-swatch-box" :style="{ backgroundColor: item.color.hex }"></span>
 					<strong v-if="item.color.code">[{{ item.color.code }}]</strong> {{ item.color.name }}
@@ -153,21 +119,18 @@ onMounted(draw)
 	justify-content: space-between;
 	align-items: center;
 	flex-wrap: wrap;
-	gap: 1rem;
+	gap: 0.75rem;
 }
 
 .dots-options {
 	display: flex;
 	flex-wrap: wrap;
-	gap: 1.25rem;
-}
-
-.checkbox-label {
-	display: inline-flex;
+	gap: 0.9rem;
 	align-items: center;
-	gap: 0.4rem;
-	cursor: pointer;
 	font-size: 0.9rem;
 }
-</style>
 
+.options-label {
+	color: #374151;
+}
+</style>

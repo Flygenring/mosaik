@@ -40,6 +40,13 @@ export type DotsShape =
 	| '1x1-quarter-bl' // Bottom-Left curved arc
 	| '2x2-round';
 
+export interface DotsEnabledShapes {
+	round2x2: boolean;
+	quarter1x1: boolean;
+	square1x1: boolean;
+	round1x1: boolean;
+}
+
 export interface DotsTilePlacement {
 	x: number;
 	y: number;
