@@ -1,5 +1,5 @@
 import {describe, expect, it} from 'vitest'
-import {computeItemsPerPage} from './pdfPagination'
+import {computeItemsPerPage} from './pagination'
 
 describe('computeItemsPerPage', () => {
 	it('keeps single-page lists intact', () => {
