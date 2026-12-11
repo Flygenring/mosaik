@@ -15,6 +15,7 @@ import MosaicView from './components/MosaicView.vue'
 const StudTemplateView = defineAsyncComponent(() => import('./components/StudTemplateView.vue'))
 const DotsTemplateView = defineAsyncComponent(() => import('./components/DotsTemplateView.vue'))
 const CrossStitchView = defineAsyncComponent(() => import('./components/CrossStitchView.vue'))
+const KnittingView = defineAsyncComponent(() => import('./components/KnittingView.vue'))
 
 const AboutView = defineAsyncComponent(() => import('./components/AboutView.vue'))
 
@@ -108,8 +109,7 @@ function handleLoadPreset(preset: PresetPalette): void {
 			</div>
 
 			<p class="subtitle">
-				Turn digital images into patterns for regular mosaics, needlepoint, bead weaving, and other
-				grid and dot-based crafting.
+				Turn digital images into patterns for regular mosaics, stitching, needlepoint, colourwork knitting, bead weaving, and other grid and dot-based crafting.
 			</p>
 		</header>
 
@@ -164,6 +164,13 @@ function handleLoadPreset(preset: PresetPalette): void {
 				>
 					Cross-Stitch Instructions
 				</button>
+				<button
+					type="button"
+					:class="{ primary: activeTab === 'knitting' }"
+					@click="activeTab = 'knitting'"
+				>
+					Knitting Pattern
+				</button>
 			</nav>
 
 			<div class="tab-content">
@@ -192,6 +199,8 @@ function handleLoadPreset(preset: PresetPalette): void {
 					:grid="gridData"
 					:summary="colorSummary"
 				/>
+
+				<KnittingView v-else-if="activeTab === 'knitting'" :grid="gridData" />
 			</div>
 		</section>
 	</main>
