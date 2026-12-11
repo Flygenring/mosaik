@@ -1,8 +1,10 @@
 <script setup lang="ts">
-import {computed, onMounted, reactive, ref, watch} from 'vue'
+import {computed, onMounted, ref, watch} from 'vue'
 import type {DotsEnabledShapes, MosaicGrid} from '../types/mosaic'
-import {DEFAULT_DOTS_SHAPES, optimiseDotsLayout, renderDotsCanvas, summarizeDotsParts,} from '../utils/dotsGenerator'
+import {optimiseDotsLayout, renderDotsCanvas, summarizeDotsParts,} from '../utils/dotsGenerator'
 import {usePdfExport} from '../composables/usePdfExport'
+
+type BaseTileMode = 'round' | 'both' | 'square';
 
 const props = withDefaults(
 	defineProps<{
@@ -12,12 +14,22 @@ const props = withDefaults(
 	{minColorCount: 1}
 )
 
-const enabledShapes = reactive<DotsEnabledShapes>({...DEFAULT_DOTS_SHAPES})
+const use2x2Round = ref(true)
+const useQuarter1x1 = ref(true)
+const baseTileMode = ref<BaseTileMode>('both')
+
+const enabledShapes = computed<DotsEnabledShapes>(() => ({
+	round2x2: use2x2Round.value,
+	quarter1x1: useQuarter1x1.value,
+	round1x1: baseTileMode.value === 'round' || baseTileMode.value === 'both',
+	square1x1: baseTileMode.value === 'square' || baseTileMode.value === 'both',
+}))
+
 const canvasRef = ref<HTMLCanvasElement | null>(null)
 const {isExportingPdf, triggerPdfExport} = usePdfExport()
 
 const placements = computed(() =>
-	optimiseDotsLayout(props.grid, enabledShapes, props.minColorCount)
+	optimiseDotsLayout(props.grid, enabledShapes.value, props.minColorCount)
 )
 
 const partsList = computed(() => summarizeDotsParts(placements.value))
@@ -60,22 +72,40 @@ onMounted(draw)
 	<div>
 		<div class="toolbar">
 			<div class="dots-options">
-				<span class="options-label"><strong>Allowed shapes:</strong></span>
+				<div class="pill-group" role="group" aria-label="1×1 base tile shape">
+					<button
+						type="button"
+						:class="['pill', { active: baseTileMode === 'round' }]"
+						:aria-pressed="baseTileMode === 'round'"
+						@click="baseTileMode = 'round'"
+					>
+						1×1 Round
+					</button>
+					<button
+						type="button"
+						:class="['pill', { active: baseTileMode === 'both' }]"
+						:aria-pressed="baseTileMode === 'both'"
+						@click="baseTileMode = 'both'"
+					>
+						Both
+					</button>
+					<button
+						type="button"
+						:class="['pill', { active: baseTileMode === 'square' }]"
+						:aria-pressed="baseTileMode === 'square'"
+						@click="baseTileMode = 'square'"
+					>
+						1×1 Square
+					</button>
+				</div>
+
 				<label>
-					<input v-model="enabledShapes.round2x2" type="checkbox"/>
+					<input v-model="use2x2Round" type="checkbox"/>
 					2×2 Round
 				</label>
 				<label>
-					<input v-model="enabledShapes.quarter1x1" type="checkbox"/>
+					<input v-model="useQuarter1x1" type="checkbox"/>
 					1×1 Quarter-Circle
-				</label>
-				<label>
-					<input v-model="enabledShapes.square1x1" type="checkbox"/>
-					1×1 Square
-				</label>
-				<label>
-					<input v-model="enabledShapes.round1x1" type="checkbox"/>
-					1×1 Round
 				</label>
 			</div>
 
@@ -125,12 +155,38 @@ onMounted(draw)
 .dots-options {
 	display: flex;
 	flex-wrap: wrap;
-	gap: 0.9rem;
+	gap: 0.85rem;
 	align-items: center;
 	font-size: 0.9rem;
 }
 
-.options-label {
+.pill-group {
+	display: inline-flex;
+	background: #f3f4f6;
+	border: 1px solid #d1d5db;
+	border-radius: 9999px;
+	padding: 2px;
+}
+
+.pill {
+	border: none;
+	background: transparent;
 	color: #374151;
+	padding: 0.25rem 0.7rem;
+	border-radius: 9999px;
+	font-size: 0.85rem;
+	cursor: pointer;
+	transition: background 0.15s, color 0.15s;
+}
+
+.pill:hover {
+	color: #111827;
+}
+
+.pill.active {
+	background: #ffffff;
+	color: #111827;
+	font-weight: 600;
+	box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
 }
 </style>
