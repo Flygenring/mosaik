@@ -9,14 +9,14 @@ Everything runs in the browser — uploaded images never leave your device.
 Preset names and codes are for pattern reference only; this project is not affiliated with or endorsed by DMC, Coats/Anchor, or any toy manufacturer.
 
 ## Features
-- **Four pattern outputs**
+- **Five pattern outputs**
     - **Normal Mosaic**: square tiles with subtle grout lines.
-    - **1×1 Round Tile Template**: circular tiles on a dark baseplate with a colour-by-colour parts count.
-    - **DOTS (Multi-Shape)**: combines `2×2` round tiles, `1×1` quarter-circle tiles for corners, `1×1` square tiles, and `1×1` round tiles, with a parts list grouped by colour and shape.
+    - **1×1 Tile Template**: choose between **1×1 round** and **1×1 square** tiles on a dark baseplate with a colour-by-colour parts count.
+    - **DOTS (Multi-Shape)**: combines `2×2` round tiles, `1×1` quarter-circle tiles, `1×1` square tiles, and `1×1` round tiles, with a parts list grouped by colour and shape.
     - **Cross-Stitch Instructions**: symbol chart with bold `10×10` counting lines, configurable Aida fabric count (`11`, `14`, `16`, `18`), strand count (`2` or `3`), and estimated thread length in metres plus `8 m` skeins.
     - **Knitting Pattern**: gauge-proportioned chart read bottom-up (`←` RS, `→` flat WS) with bold `10×10` guides, yarn weight presets (fingering, DK, worsted, chunky), stranded vs intarsia mode, float warnings, duplicate-stitch hints, row-by-row written instructions, and yarn estimates in metres and balls.
 - **Colour control**
-    - Grouped presets for **DMC** and **Anchor** embroidery floss (minimal and expanded sets), **1×1 round tile** mosaics, **DOTS**, and **monochrome / grayscale**. Loading a craft-specific preset switches to that output view automatically.
+    - Grouped presets for **DMC** and **Anchor** embroidery floss (minimal and expanded sets), **1×1 tiles** mosaics, **DOTS**, and **monochrome / grayscale**. Loading a craft-specific preset switches to that output view automatically.
     - Custom colour editor with optional code, hex picker, and chart symbol.
     - Automatic palette extraction from the uploaded image using k-means clustering.
     - Toggleable **Floyd-Steinberg dithering**.
@@ -25,7 +25,9 @@ Preset names and codes are for pattern reference only; this project is not affil
     - PNG exports bundle the pattern with its parts list or floss key.
     - Vector PDFs draw shapes, grid lines, tables, and UTF-8 chart symbols directly rather than embedding a screenshot.
     - Pattern pages pick portrait or landscape automatically and step up through **ISO A4 → A0** as needed.
-    - Parts and floss lists start on a new **ISO A4 portrait** page, repeat table headers across pages, aim for roughly 4/5 fill on earlier pages, and place title, date, and `Page X of Y` along each page's shorter edge.
+    - Supporting pages (knitting row-by-row sheets, parts lists, yarn tables, and floss keys) render in **ISO A4 portrait**, repeat table headers across pages, aim for roughly 4/5 fill on earlier pages, and place title, date, and `Page X of Y` along each page's shorter edge.
+- **In-app About guide**
+    - Accessible from the top-right **About** button without losing your loaded image or active tab.
 
 ## How to use it
 1. **Load an image** with the file picker, or click the sample image button to try the built-in stitched `M`.
@@ -35,14 +37,15 @@ Preset names and codes are for pattern reference only; this project is not affil
     - extract `2`–`24` colours from the image, or
     - add and remove individual swatches.
 4. **Tidy the result** by toggling Floyd-Steinberg dithering or raising the minimum count to drop one-off specks.
-5. **Inspect an output tab** and adjust mode-specific options:
-    - In **DOTS**, toggle `1×1` quarter-circle corner smoothing and `2×2` block merging.
+5. **Inspect the output** and tune mode-specific options:
+    - In **1×1 Tile Template**, switch between round and square tiles.
+    - In **DOTS**, choose base tile type (1×1 round, square, or both) and toggle `2×2 Round` and `1×1 Quarter-Circle` shapes.
     - In **Cross-Stitch**, set your Aida count and strand count.
-    - In **Knitting**, pick a yarn weight (or enter your own gauge and ball length), then choose stranded vs intarsia and flat vs in-the-round.
+    - In **Knitting**, pick a yarn weight preset (or enter your own gauge and ball length), then choose stranded vs intarsia and flat vs in-the-round.
 6. **Export** as PNG or vector PDF. The PDF engine preloads in the background once the app is idle so exports start without a long pause.
 
 ## Tips and tricks
-- **Turn dithering off for irregular tiles.**  
+- **Turn dithering off for irregular tiles**  
   Error diffusion breaks flat regions into speckles, which stops `2×2` merges and quarter-circle corners from forming.
 - **Start with a minimal preset.**  
   Six colours read far better at `24`–`36` units wide than sixteen; step up only where faces, lettering, or shading collapse.
@@ -55,9 +58,10 @@ Preset names and codes are for pattern reference only; this project is not affil
 - **Read knitting charts from the bottom right.**  
   Row 1 is cast-on. Follow `←` on right-side rows and `→` on flat wrong-side rows; in the round, every row reads right-to-left.
 - **Use duplicate stitch for tiny accents.**  
-  Isolated spots flagged in the yarn table are usually neater sewn on afterwards than carried across the back, and knitting PDFs put written rows ahead of the yarn list, so you can print only what you need at the sofa.
-- **Treat thread numbers as shopping estimates.**  
-  The formula assumes `(4 / Aida count)` inches per stitch scaled by `strands / 2` plus a `15%` buffer for starting and ending, rounded up to `8 m` skeins. Travelling far across the fabric burns more floss.  
+  Isolated spots flagged in the knitting yarn table are usually neater sewn on afterwards than carried across the back, and knitting PDFs put written rows ahead of the yarn list, so you can print only what you need at the sofa.
+- **Treat thread and yarn numbers as shopping estimates.**  
+  Cross-stitch assumes `(4 / Aida count)` inches per stitch scaled by `strands / 2` plus a `15%` buffer for starting and ending, rounded up to `8 m` skeins; knitting adds `25%` for stranded floats or `15%` for intarsia ends.  
+  The formula below is based on the Aida grid count, which is measured in inches, so metric is adapted accordingly:
   $$
   \text{Length} = \text{Stitches} \times \frac{4}{\text{Aida Count}} \times \frac{\text{Strands}}{2} \times 1.15
   $$
@@ -76,11 +80,13 @@ public/
 └── fonts/                  # Noto Sans & Noto Sans Symbols 2 (.ttf)
 src/
 ├── assets/                 # Bundled logo image
-├── components/             # Controls, palette manager, and output views
+├── components/             # Controls, palette manager, output views, and about page
 ├── composables/            # Image processing and background PDF export
-├── data/                   # Preset palettes (DMC, Anchor, round tiles, DOTS, grayscale)
+├── data/                   # Preset palettes (DMC, Anchor, tiles, DOTS, grayscale)
 ├── types/                  # Shared TypeScript interfaces
-└── utils/                  # Colour math, rare-colour pruning, DOTS layout, canvas & PDF export
+└── utils/                  # Colour math, rare-colour pruning, DOTS layout substitution & knitting engines, canvas & PDF export
+    └── pdf/                # Shared PDF document/pagination helpers and per-craft renderers
+        └── modes/          # Mosaic, studs, DOTS, cross-stitch, and knitting PDF modules
 ```
 
 ### Scripts
@@ -94,8 +100,9 @@ src/
 | `pnpm run test:typecheck` | Type-check app code, `.vue` templates, and `*.test.ts` |
 
 ### Notes on assets, deployment, and testing
-The Vite build uses `base: './'`, bundles CSS into a single stylesheet, tries to separate out vendor code in individual chunks (e.g. `vue` and `jspdf`, and should work from either a subdomain (`https://mosaik.example.com`) or subdirectory (`https://example.com/mosaik`) without rebuilding.
+The Vite build uses `base: './'`, bundles CSS into a single stylesheet, tries to separate out vendor code in individual chunks (e.g. `vue` and `jspdf`).
 
+It should work from either a subdomain (`https://mosaik.example.com`) or subdirectory (`https://example.com/mosaik`) without rebuilding.
 - Keep subdirectory URLs ending with a trailing slash (for example `/mosaik/`, not `/mosaik`) so relative paths resolve inside that folder.
 - Keep image assets imported through Vite rather than referenced from `/`.
 - Keep the two OFL-licensed font files in `public/fonts/` so they stay out of the JavaScript bundles:

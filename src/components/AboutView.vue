@@ -12,84 +12,66 @@ const emit = defineEmits<{
 		</div>
 
 		<p>
-			Mosaik turns digital images into patterns for regular mosaics, 1×1 round building tiles,
-			multi-shape DOTS layouts, cross-stitching, and colourwork knitting. Everything runs in the browser—uploaded
-			images
-			never leave your device.
+			Mosaik turns digital images into patterns for regular mosaics, 1×1 studded tiles, multi-shape DOTS layouts, cross-stitching, and colourwork knitting.
+
+			Everything runs in the browser — uploaded images never leave your device.
 		</p>
 
 		<h3>How to use it</h3>
 		<ol>
 			<li>
-				<strong>Load an image</strong> with the file picker, or click the sample image button to try
-				the built-in stitched <code>M</code>.
+				<strong>Load an image</strong> with the file picker, or click the sample image button to try the built-in stitched <code>M</code>.
 			</li>
 			<li>
-				<strong>Set the grid width</strong> (16–80 units). Height scales to match the image's aspect
-				ratio.
+				<strong>Set the grid width</strong> (16–80 units). Height scales to match the image's aspect ratio.
 			</li>
 			<li>
-				<strong>Choose or build a palette</strong>: load a preset, extract 2–24 colours from the
-				image, or add and remove individual swatches.
+				<strong>Choose or build a palette</strong>: load a preset, extract 2–24 colours from the image, or add and remove individual swatches.
 			</li>
 			<li>
-				<strong>Tidy the result</strong> by toggling Floyd-Steinberg dithering or raising the
-				minimum count to drop one-off specks.
+				<strong>Tidy the result</strong> by toggling Floyd-Steinberg dithering or raising the minimum count to drop one-off specks.
 			</li>
 			<li>
-				<strong>Inspect an output tab</strong> and tune mode-specific options: quarter-circle
-				corners and 2×2 merges for DOTS, Aida count and strands for cross-stitch, or yarn weight,
-				gauge, stranded vs intarsia, and flat vs in-the-round for knitting.
+				<strong>Inspect the output</strong> and tune mode-specific options: round vs. square tiles in 1×1 Tile Template, the 1×1 base-tile pill switcher (round, square, or both) plus quarter-circle and 2×2 toggles for DOTS, Aida count and strands for cross-stitch, or yarn weight, gauge, stranded vs. intarsia, and flat vs. in-the-round for knitting.
 			</li>
 			<li>
-				<strong>Export</strong> as PNG or vector PDF. The PDF engine preloads once the app is idle
-				so exports start without a long pause.
+				<strong>Export</strong> as PNG or vector PDF. The PDF engine preloads once the app is idle so exports start without a long pause.
 			</li>
 		</ol>
 
 		<h3>Tips and tricks</h3>
 		<ul>
 			<li>
-				<strong>Turn dithering off for DOTS.</strong> Error diffusion breaks flat regions into
-				speckles, which stops 2×2 merges and quarter-circle corners from forming.
+				<strong>Turn dithering off for irregular tiles.</strong> Error diffusion breaks flat regions into speckles, which stops 2×2 merges and quarter-circle corners from forming.
 			</li>
 			<li>
-				<strong>Start with a minimal preset.</strong> Six colours read far better at 24–36 units
-				wide than sixteen; step up only where faces, lettering, or shading collapse.
+				<strong>Start with a minimal preset.</strong> Six colours read far better at 24–36 units wide than sixteen; step up only where faces, lettering, or shading collapse.
 			</li>
 			<li>
-				<strong>Crop tightly before uploading.</strong> At 32 units wide, background clutter eats
-				half your budget of tiles or stitches.
+				<strong>Crop tightly before uploading.</strong> At 32 units wide, background clutter eats half your budget of tiles or stitches.
 			</li>
 			<li>
-				<strong>Raise the minimum count one step at a time.</strong> Setting it to 2 or 3 clears
-				stray highlights without flattening small details. In DOTS mode, a lone 2×2 tile (4 cells)
-				still counts as 1 tile, so raising the threshold trims single-piece shapes too.
+				<strong>Raise the minimum count one step at a time.</strong> Setting it to 2 or 3 clears stray highlights without flattening small details. In DOTS mode, a lone 2×2 tile (4 cells) still counts as 1 tile, so raising the threshold trims single-piece shapes too.
 			</li>
 			<li>
 				<strong>Read knitting charts from the bottom right.</strong> Row 1 is cast-on. Follow
-				<code>←</code> on right-side rows and <code>→</code> on flat wrong-side rows; in the
-				round, every row reads right-to-left.
+				<code>←</code> on right-side rows and <code>→</code> on flat wrong-side rows; in the round, every row reads right-to-left.
 			</li>
 			<li>
-				<strong>Use duplicate stitch for tiny accents.</strong> Isolated spots flagged in the yarn
-				table are usually neater sewn on afterwards than carried across the back.
+				<strong>Use duplicate stitch for tiny accents.</strong> Isolated spots flagged in the yarn table are usually neater sewn on afterwards than carried across the back, and knitting PDFs put written rows ahead of the yarn list so you can print only what you need at the sofa.
 			</li>
 			<li>
-				<strong>Treat thread numbers as shopping estimates.</strong> Length uses
-				<code>(4 / Aida count)</code> inches per stitch scaled by <code>strands / 2</code> plus a
-				15% buffer, rounded up to 8 m skeins. Travelling far across the fabric burns more floss.<br>
-				Knitting yarn estimates similarly leave room for floats, bobbin ends, and swatching.
+				<strong>Treat thread and yarn numbers as shopping estimates.</strong><br>
+				Cross-stitch length is based on the Aida grid count, which is measured in inches, so metric is adapted accordingly — using <code>(4 / Aida count)</code> inches per stitch scaled by <code>strands / 2</code> plus a 15% buffer, rounded up to 8 m skeins.<br>
+				Knitting yarn estimates similarly add 25% for stranded floats or 15% for intarsia ends, to leave room for floats, bobbin ends, and swatching.
 			</li>
 			<li>
-				<strong>Mind custom symbols in PDFs.</strong> Common geometric symbols work out of the box;
-				if you paste an obscure glyph, check the exported PDF before printing.
+				<strong>Mind custom symbols in PDFs.</strong> Common geometric symbols work out of the box; if you paste an obscure glyph, check the exported PDF before printing.
 			</li>
 		</ul>
 
 		<p class="disclaimer">
-			Preset names and codes are for pattern reference only; this project is not affiliated with or
-			endorsed by DMC, Coats/Anchor, or any toy manufacturer.
+			Preset names and codes are for pattern reference only; this project is not affiliated with or endorsed by DMC, Coats/Anchor, or any toy manufacturer.
 		</p>
 	</section>
 </template>
