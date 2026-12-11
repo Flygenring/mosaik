@@ -29,6 +29,8 @@ export interface ColorRequirement extends PaletteColor {
 	skeins: number;
 }
 
+export type StudShape = 'round' | 'square'
+
 export type DotsShape =
 	| '1x1-round'
 	| '1x1-square'

@@ -1,4 +1,4 @@
-import type {ColorRequirement, MosaicGrid} from '../types/mosaic'
+import type {ColorRequirement, MosaicGrid, StudShape} from '../types/mosaic'
 
 export function renderNormalMosaic(canvas: HTMLCanvasElement, grid: MosaicGrid, cellSize = 20): void {
 	const rows = grid.length
@@ -21,7 +21,7 @@ export function renderNormalMosaic(canvas: HTMLCanvasElement, grid: MosaicGrid, 
 	}
 }
 
-export function renderStudTemplate(canvas: HTMLCanvasElement, grid: MosaicGrid, cellSize = 20): void {
+export function renderStudTemplate(canvas: HTMLCanvasElement, grid: MosaicGrid, cellSize = 20, studShape: StudShape = 'round'): void {
 	const rows = grid.length
 	const cols = grid[0]?.length ?? 0
 	if(!rows || !cols) return
@@ -37,17 +37,26 @@ export function renderStudTemplate(canvas: HTMLCanvasElement, grid: MosaicGrid, 
 
 	for(let y = 0; y < rows; y++) {
 		for(let x = 0; x < cols; x++) {
+			const cell = grid[y][x]
 			const cx = x * cellSize + cellSize / 2
 			const cy = y * cellSize + cellSize / 2
 			const radius = cellSize * 0.44
 
-			// Outer 1x1 circular tile
-			ctx.beginPath()
-			ctx.arc(cx, cy, radius, 0, Math.PI * 2)
-			ctx.fillStyle = grid[y][x].hex
-			ctx.fill()
+			// Outer 1x1 tile
+			ctx.fillStyle = cell.hex
+			if(studShape === 'square') {
+				const pad = cellSize * 0.06
+				const size = cellSize - pad * 2
+				ctx.beginPath()
+				ctx.roundRect(x * cellSize + pad, y * cellSize + pad, size, size, cellSize * 0.12)
+				ctx.fill()
+			} else {
+				ctx.beginPath()
+				ctx.arc(cx, cy, cellSize * 0.44, 0, Math.PI * 2)
+				ctx.fill()
+			}
 
-			// Inner bevel highlight
+			// Inner stud ring
 			ctx.beginPath()
 			ctx.arc(cx, cy, radius * 0.65, 0, Math.PI * 2)
 			ctx.strokeStyle = 'rgba(255, 255, 255, 0.28)'
