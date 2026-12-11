@@ -148,7 +148,7 @@ function handleLoadPreset(preset: PresetPalette): void {
 					:class="{ primary: activeTab === 'studs' }"
 					@click="activeTab = 'studs'"
 				>
-					1×1 Round Tile Template
+					1×1 Tiles
 				</button>
 				<button
 					type="button"
@@ -162,7 +162,7 @@ function handleLoadPreset(preset: PresetPalette): void {
 					:class="{ primary: activeTab === 'cross-stitch' }"
 					@click="activeTab = 'cross-stitch'"
 				>
-					Cross-Stitch Instructions
+					Cross-Stitch
 				</button>
 				<button
 					type="button"
