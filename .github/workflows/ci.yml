@@ -16,18 +16,19 @@ jobs:
     env:
       NODE_COMPILE_CACHE: node_modules/.cache/node-compile-cache
     steps:
-      - uses: actions/checkout@v4
-      - uses: pnpm/action-setup@v4
-        with:
-          version: 10
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
         with:
           node-version: 24
-          cache: pnpm
-      - uses: actions/cache@v4
+      - name: Enable pnpm via Corepack
+        run: corepack enable
+      - name: Cache pnpm store & Node compile cache
+        uses: actions/cache@v5
         with:
-          path: node_modules/.cache/node-compile-cache
-          key: compile-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}
+          path: |
+            ~/.local/share/pnpm/store
+            node_modules/.cache/node-compile-cache
+          key: pnpm-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}
       - run: pnpm install --frozen-lockfile
       - run: pnpm run test:typecheck
       - run: pnpm run test:run
