@@ -53,5 +53,24 @@ export interface DotsPartRequirement {
 	count: number;
 }
 
-export type OutputMode = 'mosaic' | 'studs' | 'dots' | 'cross-stitch';
+export type KnittingTechnique = 'stranded' | 'intarsia';
+export type KnittingConstruction = 'flat' | 'round';
+
+export interface KnittingRowInstruction {
+	rowNumber: number; // 1-based from cast-on (bottom row)
+	side: 'RS' | 'WS';
+	direction: 'rtl' | 'ltr';
+	summary: string;
+	maxFloat: number;
+}
+
+export interface YarnRequirement {
+	colour: PaletteColor;
+	code: string; // Short chart code: A, B, C...
+	stitches: number;
+	metres: number;
+	balls: number;
+}
+
+export type OutputMode = 'mosaic' | 'studs' | 'dots' | 'cross-stitch' | 'knitting';
 
