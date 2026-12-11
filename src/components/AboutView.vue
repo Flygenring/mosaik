@@ -13,7 +13,8 @@ const emit = defineEmits<{
 
 		<p>
 			Mosaik turns digital images into patterns for regular mosaics, 1×1 round building tiles,
-			multi-shape DOTS layouts, and cross-stitching. Everything runs in the browser—uploaded images
+			multi-shape DOTS layouts, cross-stitching, and colourwork knitting. Everything runs in the browser—uploaded
+			images
 			never leave your device.
 		</p>
 
@@ -37,7 +38,8 @@ const emit = defineEmits<{
 			</li>
 			<li>
 				<strong>Inspect an output tab</strong> and tune mode-specific options: quarter-circle
-				corners and 2×2 merges for DOTS, or Aida count and strands for cross-stitch.
+				corners and 2×2 merges for DOTS, Aida count and strands for cross-stitch, or yarn weight,
+				gauge, stranded vs intarsia, and flat vs in-the-round for knitting.
 			</li>
 			<li>
 				<strong>Export</strong> as PNG or vector PDF. The PDF engine preloads once the app is idle
@@ -65,9 +67,19 @@ const emit = defineEmits<{
 				still counts as 1 tile, so raising the threshold trims single-piece shapes too.
 			</li>
 			<li>
+				<strong>Read knitting charts from the bottom right.</strong> Row 1 is cast-on. Follow
+				<code>←</code> on right-side rows and <code>→</code> on flat wrong-side rows; in the
+				round, every row reads right-to-left.
+			</li>
+			<li>
+				<strong>Use duplicate stitch for tiny accents.</strong> Isolated spots flagged in the yarn
+				table are usually neater sewn on afterwards than carried across the back.
+			</li>
+			<li>
 				<strong>Treat thread numbers as shopping estimates.</strong> Length uses
 				<code>(4 / Aida count)</code> inches per stitch scaled by <code>strands / 2</code> plus a
-				15% buffer, rounded up to 8 m skeins. Travelling far across the fabric burns more floss.
+				15% buffer, rounded up to 8 m skeins. Travelling far across the fabric burns more floss.<br>
+				Knitting yarn estimates similarly leave room for floats, bobbin ends, and swatching.
 			</li>
 			<li>
 				<strong>Mind custom symbols in PDFs.</strong> Common geometric symbols work out of the box;

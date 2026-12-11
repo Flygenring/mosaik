@@ -1,5 +1,5 @@
 # mosaik
-Turn digital images into patterns for regular mosaics, needlepoint, bead weaving, and other, grid and dot-based crafting.
+Turn digital images into patterns for regular mosaics, stitching, needlepoint, colourwork knitting, bead weaving, and other grid and dot-based crafting.
 
 For the time being it lives at https://bonusviden.dk/mosaik/.
 
@@ -10,33 +10,35 @@ Preset names and codes are for pattern reference only; this project is not affil
 
 ## Features
 - **Four pattern outputs**
-  - **Normal Mosaic**: square tiles with subtle grout lines.
-  - **1×1 Round Tile Template**: circular tiles on a dark baseplate with a colour-by-colour parts count.
-  - **DOTS (Multi-Shape)**: combines `2×2` round tiles, `1×1` quarter-circle tiles for corners, `1×1` square tiles, and `1×1` round tiles, with a parts list grouped by colour and shape.
-  - **Cross-Stitch Instructions**: symbol chart with bold `10×10` counting lines, configurable Aida fabric count (`11`, `14`, `16`, `18`), strand count (`2` or `3`), and estimated thread length in metres plus `8 m` skeins.
+    - **Normal Mosaic**: square tiles with subtle grout lines.
+    - **1×1 Round Tile Template**: circular tiles on a dark baseplate with a colour-by-colour parts count.
+    - **DOTS (Multi-Shape)**: combines `2×2` round tiles, `1×1` quarter-circle tiles for corners, `1×1` square tiles, and `1×1` round tiles, with a parts list grouped by colour and shape.
+    - **Cross-Stitch Instructions**: symbol chart with bold `10×10` counting lines, configurable Aida fabric count (`11`, `14`, `16`, `18`), strand count (`2` or `3`), and estimated thread length in metres plus `8 m` skeins.
+    - **Knitting Pattern**: gauge-proportioned chart read bottom-up (`←` RS, `→` flat WS) with bold `10×10` guides, yarn weight presets (fingering, DK, worsted, chunky), stranded vs intarsia mode, float warnings, duplicate-stitch hints, row-by-row written instructions, and yarn estimates in metres and balls.
 - **Colour control**
-  - Grouped presets for **DMC** and **Anchor** embroidery floss (minimal and expanded sets), **1×1 round tile** mosaics, **DOTS**, and **monochrome / grayscale**. Loading a craft-specific preset switches to that output view automatically.
-  - Custom colour editor with optional code, hex picker, and chart symbol.
-  - Automatic palette extraction from the uploaded image using k-means clustering.
-  - Toggleable **Floyd-Steinberg dithering**.
-  - Rare-colour pruning (`minColourCount`) to drop stray colours—and in DOTS mode, fold or drop sparse shapes before dropping whole colours.
+    - Grouped presets for **DMC** and **Anchor** embroidery floss (minimal and expanded sets), **1×1 round tile** mosaics, **DOTS**, and **monochrome / grayscale**. Loading a craft-specific preset switches to that output view automatically.
+    - Custom colour editor with optional code, hex picker, and chart symbol.
+    - Automatic palette extraction from the uploaded image using k-means clustering.
+    - Toggleable **Floyd-Steinberg dithering**.
+    - Rare-colour pruning (`minColourCount`) to drop stray colours—and in DOTS mode, fold or drop sparse shapes before dropping whole colours.
 - **PNG and vector PDF export**
-  - PNG exports bundle the pattern with its parts list or floss key.
-  - Vector PDFs draw shapes, grid lines, tables, and UTF-8 chart symbols directly rather than embedding a screenshot.
-  - Pattern pages pick portrait or landscape automatically and step up through **ISO A4 → A0** as needed.
-  - Parts and floss lists start on a new **ISO A4 portrait** page, repeat table headers across pages, aim for roughly 4/5 fill on earlier pages, and place title, date, and `Page X of Y` along each page's shorter edge.
+    - PNG exports bundle the pattern with its parts list or floss key.
+    - Vector PDFs draw shapes, grid lines, tables, and UTF-8 chart symbols directly rather than embedding a screenshot.
+    - Pattern pages pick portrait or landscape automatically and step up through **ISO A4 → A0** as needed.
+    - Parts and floss lists start on a new **ISO A4 portrait** page, repeat table headers across pages, aim for roughly 4/5 fill on earlier pages, and place title, date, and `Page X of Y` along each page's shorter edge.
 
 ## How to use it
 1. **Load an image** with the file picker, or click the sample image button to try the built-in stitched `M`.
 2. **Set the grid width** (`16`–`80` units). Height scales to match the image's aspect ratio.
 3. **Choose or build a palette**:
-   - Pick a preset and click **Load Preset**,
-   - extract `2`–`24` colours from the image, or
-   - add and remove individual swatches.
+    - Pick a preset and click **Load Preset**,
+    - extract `2`–`24` colours from the image, or
+    - add and remove individual swatches.
 4. **Tidy the result** by toggling Floyd-Steinberg dithering or raising the minimum count to drop one-off specks.
 5. **Inspect an output tab** and adjust mode-specific options:
-   - In **DOTS**, toggle `1×1` quarter-circle corner smoothing and `2×2` block merging.
-   - In **Cross-Stitch**, set your Aida count and strand count.
+    - In **DOTS**, toggle `1×1` quarter-circle corner smoothing and `2×2` block merging.
+    - In **Cross-Stitch**, set your Aida count and strand count.
+    - In **Knitting**, pick a yarn weight (or enter your own gauge and ball length), then choose stranded vs intarsia and flat vs in-the-round.
 6. **Export** as PNG or vector PDF. The PDF engine preloads in the background once the app is idle so exports start without a long pause.
 
 ## Tips and tricks
@@ -48,10 +50,17 @@ Preset names and codes are for pattern reference only; this project is not affil
   At `32` units wide, background clutter eats half your budget of tiles or stitches.
 - **Raise the minimum count one step at a time.**  
   Setting it to `2` or `3` clears stray highlights without flattening small details like eyes. In tile mode, a lone `2×2` tile (`4` cells) still counts as `1` tile, so raising the threshold trims single-piece shapes too.
-- **Treat thread numbers as shopping estimates.**  
-  The formula assumes `(4 / Aida count)` inches per stitch scaled by `strands / 2` plus a `15%` buffer for starting and ending, rounded up to `8 m` skeins. Travelling far across the fabric burns more floss.
 - **Mind custom symbols in PDFs.**  
   Common geometric symbols work out of the box once the Noto `.ttf` files are in `public/fonts/`. If you paste an obscure glyph, check the exported PDF before printing.
+- **Read knitting charts from the bottom right.**  
+  Row 1 is cast-on. Follow `←` on right-side rows and `→` on flat wrong-side rows; in the round, every row reads right-to-left.
+- **Use duplicate stitch for tiny accents.**  
+  Isolated spots flagged in the yarn table are usually neater sewn on afterwards than carried across the back, and knitting PDFs put written rows ahead of the yarn list, so you can print only what you need at the sofa.
+- **Treat thread numbers as shopping estimates.**  
+  The formula assumes `(4 / Aida count)` inches per stitch scaled by `strands / 2` plus a `15%` buffer for starting and ending, rounded up to `8 m` skeins. Travelling far across the fabric burns more floss.  
+  $$
+  \text{Length} = \text{Stitches} \times \frac{4}{\text{Aida Count}} \times \frac{\text{Strands}}{2} \times 1.15
+  $$
 
 ## Local development
 Requirements: Node.js and `pnpm`.
@@ -75,13 +84,13 @@ src/
 ```
 
 ### Scripts
-| Command | Purpose |
-| :--- | :--- |
-| `pnpm run dev` | Start the Vite dev server |
-| `pnpm run build` | Type-check app code (`vue-tsc -b`) and build `dist/` |
-| `pnpm run preview` | Serve `dist/` locally |
-| `pnpm run test` | Run Vitest in watch mode |
-| `pnpm run test:run` | Run the Vitest suite once |
+| Command                   | Purpose                                                |
+|:--------------------------|:-------------------------------------------------------|
+| `pnpm run dev`            | Start the Vite dev server                              |
+| `pnpm run build`          | Type-check app code (`vue-tsc -b`) and build `dist/`   |
+| `pnpm run preview`        | Serve `dist/` locally                                  |
+| `pnpm run test`           | Run Vitest in watch mode                               |
+| `pnpm run test:run`       | Run the Vitest suite once                              |
 | `pnpm run test:typecheck` | Type-check app code, `.vue` templates, and `*.test.ts` |
 
 ### Notes on assets, deployment, and testing
@@ -90,8 +99,8 @@ The Vite build uses `base: './'`, bundles CSS into a single stylesheet, tries to
 - Keep subdirectory URLs ending with a trailing slash (for example `/mosaik/`, not `/mosaik`) so relative paths resolve inside that folder.
 - Keep image assets imported through Vite rather than referenced from `/`.
 - Keep the two OFL-licensed font files in `public/fonts/` so they stay out of the JavaScript bundles:
-  - `public/fonts/NotoSans-Regular.ttf`
-  - `public/fonts/NotoSansSymbols2-Regular.ttf`
+    - `public/fonts/NotoSans-Regular.ttf`
+    - `public/fonts/NotoSansSymbols2-Regular.ttf`
 
 Automated tests cover colour matching, rare-colour pruning, tiling invariants, composable state, component wiring, and PDF pagination/layout.  
 Canvas rasterisation itself is left to the browser.
