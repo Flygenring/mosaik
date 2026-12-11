@@ -84,6 +84,16 @@ vi.mock('jspdf', () => ({
 
 		lines() {}
 
+		splitTextToSize(text: string, maxWidth: number) {
+			const maxChars = Math.max(10, Math.floor(maxWidth / 2))
+			if(text.length <= maxChars) return [text]
+			const chunks: string[] = []
+			for(let i = 0; i < text.length; i += maxChars) {
+				chunks.push(text.slice(i, i + maxChars))
+			}
+			return chunks
+		}
+
 		text(text: string, _x: number, _y: number, opts?: Record<string, unknown>) {
 			recorder.textCalls.push({page: recorder.currentPage, text, opts})
 		}
@@ -248,5 +258,94 @@ describe('exportVectorPdf', () => {
 			{format: 'a4', orientation: 'portrait'},
 		])
 		expect(recorder.textCalls.some((c) => c.text.includes('Page 2 of 2'))).toBe(true)
+	})
+
+	it('renders the knitting yarn table with duplicate-stitch notes and paginates written rows', async() => {
+		const {exportVectorPdf} = await import('./pdfExporter')
+		const navy: PaletteColor = {id: 1, code: 'Y01', name: 'Navy', hex: '#1B3B6F', symbol: '●'}
+		const gold: PaletteColor = {id: 2, code: 'Y02', name: 'Gold', hex: '#AA7F2E', symbol: '★'}
+
+		const grid: MosaicGrid = [
+			[navy, gold],
+			[navy, navy],
+		]
+
+		const longSummary = Array.from({length: 24}, (_, i) => (i % 2 === 0 ? '4A' : '1B')).join(', ')
+		const rows = Array.from({length: 32}, (_, i) => ({
+			rowNumber: i + 1,
+			side: (i % 2 === 0 ? 'RS' : 'WS') as 'RS' | 'WS',
+			direction: (i % 2 === 0 ? 'rtl' : 'ltr') as 'rtl' | 'ltr',
+			summary: longSummary,
+			maxFloat: i === 0 ? 6 : 0,
+		}))
+
+		await exportVectorPdf({
+			mode: 'knitting',
+			title: 'Jumper Motif',
+			grid,
+			summary: [],
+			knitting: {
+				stsPer10Cm: 22,
+				rowsPer10Cm: 28,
+				construction: 'flat',
+				codes: {[navy.id]: 'A', [gold.id]: 'B'},
+				yarn: [
+					{colour: navy, code: 'A', stitches: 3, metres: 0.1, balls: 1},
+					{colour: gold, code: 'B', stitches: 1, metres: 0.1, balls: 1},
+				],
+				rows,
+				duplicateStitchIds: [gold.id],
+			},
+		})
+
+		// Page 1: chart, Pages 2..N-1: written instructions, Final page: yarn table (all A4 portrait)
+		expect(recorder.pages.length).toBeGreaterThanOrEqual(4)
+		expect(recorder.pages.slice(1).every((p) => p.format === 'a4' && p.orientation === 'portrait')).toBe(
+			true
+		)
+
+		const lastPage = recorder.pages.length
+		const yarnPageText = recorder.textCalls.filter((c) => c.page === lastPage).map((c) => c.text)
+		expect(yarnPageText).toContain('Yarn key & estimates')
+		expect(yarnPageText.some((t) => t.includes('[Y02] Gold (duplicate stitch)'))).toBe(true)
+
+		const instructionPages = recorder.textCalls.filter((c) => c.page >= 2 && c.page < lastPage)
+		expect(instructionPages.some((c) => c.text.includes('Row 1 (RS):'))).toBe(true)
+		expect(instructionPages.some((c) => c.text.includes('[max float 6 sts]'))).toBe(true)
+		expect(instructionPages.some((c) => c.text.includes('Row 32 (WS):'))).toBe(true)
+		expect(recorder.savedFilename).toBe('pattern-knitting-2x2-A4.pdf')
+	})
+
+	it('prints bottom-up row and right-to-left column ruler ticks on knitting charts', async() => {
+		const {exportVectorPdf} = await import('./pdfExporter')
+		const navy: PaletteColor = {id: 1, name: 'Navy', hex: '#1B3B6F', symbol: '●'}
+		const grid: MosaicGrid = Array.from({length: 12}, () => Array(12).fill(navy))
+
+		await exportVectorPdf({
+			mode: 'knitting',
+			title: 'Ruler Check',
+			grid,
+			summary: [],
+			knitting: {
+				stsPer10Cm: 22,
+				rowsPer10Cm: 28,
+				construction: 'flat',
+				codes: {[navy.id]: 'A'},
+				yarn: [{colour: navy, code: 'A', stitches: 144, metres: 2.0, balls: 1}],
+				rows: [],
+			},
+		})
+
+		const chartLabels = recorder.textCalls
+			.filter((c) => c.page === 1)
+			.map((c) => c.text)
+
+		expect(chartLabels).toContain('1')
+		expect(chartLabels).toContain('10')
+		expect(chartLabels).toContain('12')
+		expect(chartLabels).not.toContain('5')
+		expect(chartLabels).toContain('←')
+		expect(chartLabels).toContain('→')
+
 	})
 })

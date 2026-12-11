@@ -1,5 +1,7 @@
 import {jsPDF} from 'jspdf'
-import type {ColorRequirement, DotsPartRequirement, DotsTilePlacement, MosaicGrid, OutputMode,} from '../types/mosaic'
+import {computeItemsPerPage} from './pdfPagination'
+
+import type {ColorRequirement, DotsPartRequirement, DotsTilePlacement, KnittingRowInstruction, MosaicGrid, OutputMode, YarnRequirement,} from '../types/mosaic'
 
 export type IsoPaperFormat = 'a4' | 'a3' | 'a2' | 'a1' | 'a0';
 
@@ -32,6 +34,15 @@ export interface VectorPdfOptions {
 	summary: ColorRequirement[];
 	dotsPlacements?: DotsTilePlacement[];
 	dotsParts?: DotsPartRequirement[];
+	knitting?: {
+		stsPer10Cm: number;
+		rowsPer10Cm: number;
+		construction: 'flat' | 'round';
+		codes: Record<number, string>;
+		yarn: YarnRequirement[];
+		rows: KnittingRowInstruction[];
+		duplicateStitchIds?: number[];
+	};
 }
 
 // Cache loaded base64 fonts in memory so subsequent PDF exports are instantaneous
@@ -109,6 +120,7 @@ function pickBestIsoFormat(
 ): IsoSpec {
 	const minCellMmByMode: Record<OutputMode, number> = {
 		'cross-stitch': 4.2, // Needs room for readable stitch symbols
+		knitting: 4.2,
 		dots: 3.5,           // Needs room for quarter-circle curves
 		studs: 3.2,          // Needs room for stud rings
 		mosaic: 2.5,         // Solid squares remain readable smaller
@@ -184,7 +196,7 @@ function drawShortEdgeHeader(
  * - Header: Always along each page's shorter edge
  */
 export async function exportVectorPdf(options: VectorPdfOptions): Promise<void> {
-	const {mode, title, subtitle, grid, summary, dotsPlacements = [], dotsParts = []} = options
+	const {mode, title, subtitle, grid, summary, dotsPlacements = [], dotsParts = [], knitting} = options
 
 	const rows = grid.length
 	const cols = grid[0]?.length ?? 0
@@ -235,11 +247,14 @@ export async function exportVectorPdf(options: VectorPdfOptions): Promise<void> 
 	doc.setTextColor(75, 85, 99)
 	doc.text(patternMeta, contentLeft, contentTop + 3.5)
 
+	const rulerLeftMm = mode === 'knitting' ? 6 : 0
+	const rulerRightMm = mode === 'knitting' ? 8 : 0
+	const rulerBottomMm = mode === 'knitting' ? 6 : 0
 	const gridTop = contentTop + 8
-	const maxGridHeight = pageHeight - gridTop - margin
-	const cellMm = Math.min(contentWidth / cols, maxGridHeight / rows, 8)
+	const maxGridHeight = pageHeight - gridTop - margin - rulerBottomMm
+	const cellMm = Math.min((contentWidth - rulerLeftMm - rulerRightMm) / cols, maxGridHeight / rows, 8)
 	const gridWidthMm = cols * cellMm
-	const startX = contentLeft + (contentWidth - gridWidthMm) / 2
+	const startX = contentLeft + rulerLeftMm + (contentWidth - rulerLeftMm - rulerRightMm - gridWidthMm) / 2
 
 	// --- 2. Render Native Vector Pattern ---
 	if(mode === 'mosaic') {
@@ -250,6 +265,8 @@ export async function exportVectorPdf(options: VectorPdfOptions): Promise<void> 
 		drawVectorDots(doc, grid, dotsPlacements, startX, gridTop, cellMm)
 	} else if(mode === 'cross-stitch') {
 		drawVectorCrossStitch(doc, grid, startX, gridTop, cellMm, symbolFont)
+	} else if(mode === 'knitting' && options.knitting) {
+		drawVectorKnitting(doc, grid, startX, gridTop, cellMm, options.knitting, textFont)
 	}
 
 	// --- 3. Render Bill of Materials / Floss Key (Always ISO A4 Portrait) ---
@@ -286,6 +303,12 @@ export async function exportVectorPdf(options: VectorPdfOptions): Promise<void> 
 				doc.text('Colour code & name', margin + 10, y + 5)
 				doc.text('Tile shape', margin + 95, y + 5)
 				doc.text('Quantity', margin + 155, y + 5)
+			} else if(mode === 'knitting') {
+				doc.text('Code', margin + 2, y + 5)
+				doc.text('Shade', margin + 22, y + 5)
+				doc.text('Stitches', margin + 112, y + 5)
+				doc.text('Est. yarn', margin + 136, y + 5)
+				doc.text('Balls', margin + 162, y + 5)
 			} else {
 				doc.text('Colour code & name', margin + 10, y + 5)
 				doc.text('Required tiles', margin + 145, y + 5)
@@ -294,11 +317,71 @@ export async function exportVectorPdf(options: VectorPdfOptions): Promise<void> 
 			return y + tableHeaderHeightMm
 		}
 
-		const startY = addPortraitMaterialsPage()
-
-		const listPageW = doc.internal.pageSize.getWidth()
-		const listPageH = doc.internal.pageSize.getHeight()
+		const listPageW = 210
+		const listPageH = 297
 		const listWidth = listPageW - margin * 2
+
+
+		if(mode === 'knitting' && options.knitting && options.knitting.rows.length > 0) {
+			const lineHeightMm = 5
+			const rowHeadingHeightMm = 8
+
+			const addInstructionsPage = (): number => {
+				doc.addPage('a4', 'portrait')
+				pageHeaders.push({
+					title: `${title} — Row-by-row instructions`,
+					createdDate,
+					isLandscape: false,
+				})
+				return margin + headerBandMm
+			}
+
+			doc.setFont(textFont, 'normal')
+			doc.setFontSize(9)
+
+			const blocks = options.knitting.rows.map((row) => {
+				const floatNote = row.maxFloat > 5 ? ` [max float ${row.maxFloat} sts]` : ''
+				const text = `Row ${row.rowNumber} (${row.side}): ${row.summary}${floatNote}`
+				return doc.splitTextToSize(text, listWidth) as string[]
+			})
+
+			const totalLines = blocks.reduce((sum, lines) => sum + lines.length, 0)
+			const instrStartY = addInstructionsPage()
+			const firstPageLines = Math.max(
+				1,
+				Math.floor((listPageH - margin - (instrStartY + rowHeadingHeightMm)) / lineHeightMm)
+			)
+			const targetLinesPerPage = computeItemsPerPage(totalLines, firstPageLines)
+
+			doc.setFontSize(12)
+			doc.setTextColor(17, 24, 39)
+			doc.text('Row-by-row instructions (from cast-on)', margin, instrStartY + 4)
+
+			let lineCursorY = instrStartY + rowHeadingHeightMm
+			let linesOnPage = 0
+
+			doc.setFontSize(9)
+			doc.setTextColor(31, 41, 55)
+
+			for(const lines of blocks) {
+				// Keep a single wrapped row together instead of splitting it across pages
+				if(linesOnPage > 0 && linesOnPage + lines.length > targetLinesPerPage) {
+					lineCursorY = addInstructionsPage()
+					linesOnPage = 0
+					doc.setFont(textFont, 'normal')
+					doc.setFontSize(9)
+					doc.setTextColor(31, 41, 55)
+				}
+
+				for(const line of lines) {
+					doc.text(line, margin, lineCursorY + 3.5)
+					lineCursorY += lineHeightMm
+					linesOnPage += 1
+				}
+			}
+		}
+
+		const startY = addPortraitMaterialsPage()
 
 		doc.setFont(textFont, 'normal')
 		doc.setFontSize(12)
@@ -308,7 +391,9 @@ export async function exportVectorPdf(options: VectorPdfOptions): Promise<void> 
 				? '1×1 Round Tile Parts List'
 				: mode === 'dots'
 					? 'LEGO DOTS Parts List (by colour & shape)'
-					: 'Cross-Stitch Floss Key & Thread Estimates'
+					: mode === 'knitting'
+						? 'Yarn key & estimates'
+						: 'Cross-Stitch Floss Key & Thread Estimates'
 
 		doc.text(sectionTitle, margin, startY + 4)
 
@@ -320,14 +405,15 @@ export async function exportVectorPdf(options: VectorPdfOptions): Promise<void> 
 			)
 		)
 
-		const totalRows = mode === 'dots' ? dotsParts.length : summary.length
-		const pageCount = Math.max(1, Math.ceil(totalRows / firstPageRows))
-		// Aim for ~4/5 full on earlier pages without adding an extra page
-		const preferredRowsPerPage = Math.max(1, Math.round(firstPageRows * 0.8))
-		const rowsPerPage =
-			pageCount === 1
-				? firstPageRows
-				: Math.min(firstPageRows, Math.max(Math.ceil(totalRows / pageCount), preferredRowsPerPage))
+		const yarnRows = knitting?.yarn ?? []
+		const dupIds = new Set(knitting?.duplicateStitchIds ?? [])
+		const totalRows =
+			mode === 'dots'
+				? dotsParts.length
+				: mode === 'knitting'
+					? yarnRows.length
+					: summary.length
+		const rowsPerPage = computeItemsPerPage(totalRows, firstPageRows)
 
 		let cursorY = drawMaterialsTableHeader(startY + sectionHeadingHeightMm, listWidth)
 		doc.setFontSize(9)
@@ -352,6 +438,28 @@ export async function exportVectorPdf(options: VectorPdfOptions): Promise<void> 
 				doc.text(label, margin + 10, cursorY + 5)
 				doc.text(item.shapeLabel, margin + 95, cursorY + 5)
 				doc.text(String(item.count), margin + 155, cursorY + 5)
+			} else if(mode === 'knitting') {
+				const item = yarnRows[i]
+				const [r, g, b] = hexToRgbTuple(item.colour.hex)
+
+				doc.setFont(textFont, 'normal')
+				doc.setTextColor(17, 24, 39)
+				doc.text(item.code, margin + 2, cursorY + 5)
+
+				doc.setFillColor(r, g, b)
+				doc.setDrawColor(60, 60, 60)
+				doc.rect(margin + 15, cursorY + 1.5, 4, 4, 'FD')
+
+				const baseLabel = item.colour.code
+					? `[${item.colour.code}] ${item.colour.name}`
+					: item.colour.name
+				const label = dupIds.has(item.colour.id)
+					? `${baseLabel} (duplicate stitch)`
+					: baseLabel
+				doc.text(label, margin + 22, cursorY + 5)
+				doc.text(String(item.stitches), margin + 112, cursorY + 5)
+				doc.text(`${item.metres.toFixed(1)} m`, margin + 136, cursorY + 5)
+				doc.text(String(item.balls), margin + 162, cursorY + 5)
 			} else {
 				const item = summary[i]
 				const [r, g, b] = hexToRgbTuple(item.hex)
@@ -593,5 +701,100 @@ function drawVectorCrossStitch(
 	}
 	for(let y = 0; y <= rows; y += 10) {
 		doc.line(startX, startY + y * cellMm, startX + cols * cellMm, startY + y * cellMm)
+	}
+}
+
+function drawVectorKnitting(
+	doc: jsPDF,
+	grid: MosaicGrid,
+	startX: number,
+	startY: number,
+	cellWidthMm: number,
+	knitting: NonNullable<VectorPdfOptions['knitting']>,
+	textFont: string
+): void {
+	const rows = grid.length
+	const cols = grid[0].length
+	const cellHeightMm = cellWidthMm * (knitting.stsPer10Cm / knitting.rowsPer10Cm)
+
+	doc.setFont(textFont, 'normal')
+	doc.setFontSize(Math.max(4, Math.min(9.5, cellHeightMm * 1.9)))
+
+	for(let y = 0; y < rows; y++) {
+		for(let x = 0; x < cols; x++) {
+			const cell = grid[y][x]
+			const [r, g, b] = hexToRgbTuple(cell.hex)
+			const px = startX + x * cellWidthMm
+			const py = startY + y * cellHeightMm
+
+			doc.setFillColor(
+				Math.round(r * 0.25 + 255 * 0.75),
+				Math.round(g * 0.25 + 255 * 0.75),
+				Math.round(b * 0.25 + 255 * 0.75)
+			)
+			doc.setDrawColor(190, 190, 190)
+			doc.setLineWidth(0.1)
+			doc.rect(px, py, cellWidthMm, cellHeightMm, 'FD')
+
+			doc.setTextColor(17, 17, 17)
+			doc.text(
+				knitting.codes[cell.id] ?? '?',
+				px + cellWidthMm / 2,
+				py + cellHeightMm * 0.66,
+				{align: 'center'}
+			)
+		}
+	}
+
+	const gridWidthMm = cols * cellWidthMm
+	const gridHeightMm = rows * cellHeightMm
+
+	// Bold 10-stitch and 10-row guides counted from bottom-right (cast-on, stitch 1)
+	doc.setDrawColor(17, 24, 39)
+	doc.setLineWidth(0.35)
+	for(let knitCol = 10; knitCol < cols; knitCol += 10) {
+		const lineX = startX + (cols - knitCol) * cellWidthMm
+		doc.line(lineX, startY, lineX, startY + gridHeightMm)
+	}
+	for(let knitRow = 10; knitRow < rows; knitRow += 10) {
+		const lineY = startY + (rows - knitRow) * cellWidthMm
+		doc.line(startX, lineY, startX + gridWidthMm, lineY)
+	}
+
+	doc.setFont(textFont, 'normal')
+	doc.setFontSize(7.5)
+	doc.setTextColor(75, 85, 99)
+
+	// Row numbers up the right edge: cast-on = 1
+	for(let y = 0; y < rows; y++) {
+		const knitRow = rows - y
+		const isRs = knitting.construction === 'round' || knitRow % 2 === 1
+		const rowMidY = startY + y * cellHeightMm + cellHeightMm * 0.66
+
+		if(isRs) {
+			doc.text('←', startX + gridWidthMm + 5.8, rowMidY)
+		} else {
+			doc.text('→', startX - 4.2, rowMidY)
+		}
+		if(knitRow === 1 || knitRow % 10 === 0 || knitRow === rows) {
+			doc.text(
+				String(knitRow),
+				startX + gridWidthMm + 1.8,
+				rowMidY
+			)
+		}
+	}
+
+	// Stitch numbers along the bottom edge, right-to-left
+	for(let x = 0; x < cols; x++) {
+		const knitCol = cols - x
+		if(knitCol === 1 || knitCol % 10 === 0 || knitCol === cols) {
+			doc.text(
+				String(knitCol),
+				startX + x * cellWidthMm + cellWidthMm / 2,
+				startY + gridHeightMm + 4,
+				{align: 'center'}
+			)
+		}
 	}
 }
