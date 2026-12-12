@@ -6,6 +6,9 @@ on:
   pull_request:
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 concurrency:
   group: deploy-${{ github.ref }}
   cancel-in-progress: false
@@ -13,6 +16,8 @@ concurrency:
 jobs:
   verify:
     runs-on: ubuntu-latest
+    # Prevent infinite loops when the bot pushes the bumped package.json
+    if: "!contains(github.event.head_commit.message, '[skip ci]')"
     env:
       NODE_COMPILE_CACHE: node_modules/.cache/node-compile-cache
     steps:
@@ -31,6 +36,15 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm run test:typecheck
       - run: pnpm run test:run
+
+      - name: Increment version and push
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@https://github.com"
+          pnpm version minor -m "chore: bump version to %s [skip ci]"
+          git push --follow-tags
+
       - run: pnpm run build
 
       - name: Upload dist artifact
