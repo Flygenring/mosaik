@@ -1,4 +1,6 @@
 import {computed, ref} from 'vue'
+import {CRAFT_ESTIMATES, GRID_LIMITS} from '../data/appConfig'
+import {MEASUREMENT_STANDARDS} from '../data/standards'
 import type {ColorRequirement, MosaicGrid, PaletteColor, PresetPalette} from '../types/mosaic'
 import {PRESET_PALETTES} from '../data/presetPalettes'
 import {clampByte, extractDominantPalette, findClosestColor, hexToRgb} from '../utils/colorMath'
@@ -7,7 +9,7 @@ import {pruneRareColours} from '../utils/pruneRareColours'
 export function useMosaicProcessor() {
 	const imageSrc = ref<string | null>(null)
 	const loadedImageElement = ref<HTMLImageElement | null>(null)
-	const gridWidth = ref<number>(36)
+	const gridWidth = ref<number>(GRID_LIMITS.defaultWidth)
 	const useDithering = ref<boolean>(false)
 	const minColorCount = ref<number>(1) // 1 keeps every colour used at least once
 	const fabricCount = ref<number>(14)
@@ -169,12 +171,14 @@ export function useMosaicProcessor() {
 			.filter((item) => item.count > 0)
 			.map((item) => {
 				// Formula: (4 / Aida count) inches per stitch * (strands / 2) * 1.15 (15% anchoring waste buffer)
-				const inchesPerStitch = (4 / fabricCount.value) * (strandCount.value / 2) * 1.15
-				const metersNum = item.count * inchesPerStitch * 0.0254
+				const inchesPerStitch = CRAFT_ESTIMATES.crossStitchInchesPerStitchAt1Count / Math.max(1, fabricCount.value);
+				const strandFactor = strandCount.value / CRAFT_ESTIMATES.crossStitchBaseStrands;
+				const metersPerStitch = inchesPerStitch * MEASUREMENT_STANDARDS.metresPerInch * strandFactor * CRAFT_ESTIMATES.crossStitchWasteMultiplier;
+				const totalMeters = item.count * metersPerStitch;
 				return {
 					...item,
-					meters: metersNum.toFixed(2),
-					skeins: Math.max(1, Math.ceil(metersNum / 8)),
+					meters: totalMeters.toFixed(2),
+					skeins: Math.max(1, Math.ceil(totalMeters	/ MEASUREMENT_STANDARDS.standardFlossSkeinMetres)),
 				}
 			})
 			.sort((a, b) => b.count - a.count)

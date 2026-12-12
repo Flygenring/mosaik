@@ -1,8 +1,9 @@
 import type {jsPDF} from 'jspdf'
+import {t} from '../../../composables/useI18n'
+import {CRAFT_ESTIMATES} from '../../../data/appConfig'
 import type {ColorRequirement, MosaicGrid} from '../../../types/mosaic'
 import {tintHexToRgb} from '../../geometry'
 import {hexToRgbTuple, renderPaginatedTable, type PortraitSectionContext,} from '../pagination'
-import {t} from '../../../composables/useI18n'
 
 export function renderCrossStitchChart(
 	document: jsPDF,
@@ -37,10 +38,10 @@ export function renderCrossStitchChart(
 
 	document.setDrawColor(0, 0, 0)
 	document.setLineWidth(0.35)
-	for(let x = 0; x <= columns; x += 10) {
+	for(let x = 0; x <= columns; x += CRAFT_ESTIMATES.majorGridGuideInterval) {
 		document.line(startX + x * cellMm, startY, startX + x * cellMm, startY + rows * cellMm)
 	}
-	for(let y = 0; y <= rows; y += 10) {
+	for(let y = 0; y <= rows; y += CRAFT_ESTIMATES.majorGridGuideInterval) {
 		document.line(startX, startY + y * cellMm, startX + columns * cellMm, startY + y * cellMm)
 	}
 }

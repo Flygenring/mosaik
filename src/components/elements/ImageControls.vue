@@ -1,7 +1,8 @@
 <script setup lang="ts">
 import sampleUrl from '../../assets/nyan-cat.jpg'
-
+import {GRID_LIMITS} from '../../data/appConfig'
 import {useI18n} from '../../composables/useI18n.ts'
+
 const {t} = useI18n()
 
 const gridWidth = defineModel<number>('gridWidth', {required: true})
@@ -42,8 +43,8 @@ async function loadSampleImage() {
 				<strong>{{ t('controls.width', {width: gridWidth}) }}</strong>
 				<input
 					v-model.number="gridWidth"
-					max="80"
-					min="16"
+					:min="GRID_LIMITS.minWidth"
+					:max="GRID_LIMITS.maxWidth"
 					type="range"
 					@change="emit('update-settings')"
 				/>

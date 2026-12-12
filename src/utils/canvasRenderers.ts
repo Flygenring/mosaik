@@ -1,3 +1,4 @@
+import {CRAFT_ESTIMATES} from '../data/appConfig'
 import type {ColorRequirement, MosaicGrid, StudShape} from '../types/mosaic'
 import {squareTileBox, TILE_PROPORTIONS, tintHexToCss} from './geometry'
 
@@ -107,16 +108,16 @@ export function renderCrossStitchChart(canvas: HTMLCanvasElement, grid: MosaicGr
 		}
 	}
 
-	// Bold 10x10 counting lines
+	// Bold counting lines
 	ctx.strokeStyle = '#000000'
 	ctx.lineWidth = 1.5
-	for(let x = 0; x <= columns; x += 10) {
+	for(let x = 0; x <= columns; x += CRAFT_ESTIMATES.majorGridGuideInterval) {
 		ctx.beginPath()
 		ctx.moveTo(x * cellSize, 0)
 		ctx.lineTo(x * cellSize, canvas.height)
 		ctx.stroke()
 	}
-	for(let y = 0; y <= rows; y += 10) {
+	for(let y = 0; y <= rows; y += CRAFT_ESTIMATES.majorGridGuideInterval) {
 		ctx.beginPath()
 		ctx.moveTo(0, y * cellSize)
 		ctx.lineTo(canvas.width, y * cellSize)

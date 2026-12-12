@@ -1,4 +1,6 @@
 import {jsPDF} from 'jspdf'
+import {t} from '../composables/useI18n'
+import {PDF_LAYOUT} from '../data/appConfig'
 import type {ColorRequirement, DotsPartRequirement, DotsTilePlacement, MosaicGrid, OutputMode, StudShape,} from '../types/mosaic'
 import {drawShortEdgeHeader, formatCreationDate, pickBestIsoFormat, registerUtf8Fonts, type PageHeaderMeta,} from './pdf/document'
 import type {PortraitSectionContext} from './pdf/pagination'
@@ -7,7 +9,6 @@ import {renderStudsChart, renderStudsMaterials} from './pdf/modes/studs'
 import {renderDotsChart, renderDotsMaterials} from './pdf/modes/dots'
 import {renderCrossStitchChart, renderCrossStitchMaterials} from './pdf/modes/crossStitch'
 import {KNITTING_CHART_MARGINS, renderKnittingChart, renderKnittingSupportingPages, type KnittingPdfPayload,} from './pdf/modes/knitting'
-import {t} from '../composables/useI18n'
 
 export type {IsoPaperFormat} from './pdf/document'
 
@@ -40,10 +41,10 @@ export async function exportVectorPdf(options: VectorPdfOptions): Promise<void> 
 	const columns = grid[0]?.length ?? 0
 	if(!rows || !columns) return
 
-	const margin = 15
-	const headerBandMm = 12
+	const margin = PDF_LAYOUT.pageMarginMm
+	const headerBandMm = PDF_LAYOUT.headerBandMm
 	const createdDate = formatCreationDate()
-	const patternIsLandscape = columns > rows * 1.15
+	const patternIsLandscape = columns > rows * PDF_LAYOUT.landscapeAspectThreshold
 	const chosenIso = pickBestIsoFormat(columns, rows, patternIsLandscape, mode, margin, headerBandMm)
 
 	const doc = new jsPDF({
@@ -86,7 +87,7 @@ export async function exportVectorPdf(options: VectorPdfOptions): Promise<void> 
 	const cellMm = Math.min(
 		(contentWidth - extraMargins.leftMm - extraMargins.rightMm) / columns,
 		maxGridHeight / rows,
-		8
+		PDF_LAYOUT.maxChartCellMm
 	)
 	const gridWidthMm = columns * cellMm
 	const startX =

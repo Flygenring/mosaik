@@ -5,6 +5,7 @@ import {usePdfExport} from '../../composables/usePdfExport'
 import type {ColorRequirement, MosaicGrid} from '../../types/mosaic'
 import {exportCanvasWithLegend, renderNormalMosaic} from '../../utils/canvasRenderers'
 import OutputToolbar from '../elements/OutputToolbar.vue'
+import {CANVAS_CELL_PX} from '../../data/appConfig.ts'
 
 const props = defineProps<{
 	grid: MosaicGrid;
@@ -17,7 +18,7 @@ const {isExportingPdf, triggerPdfExport} = usePdfExport()
 
 function draw() {
 	if(canvasRef.value && props.grid.length) {
-		renderNormalMosaic(canvasRef.value, props.grid, 16)
+		renderNormalMosaic(canvasRef.value, props.grid, CANVAS_CELL_PX.mosaic)
 	}
 }
 

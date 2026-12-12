@@ -1,11 +1,12 @@
 import type {jsPDF} from 'jspdf'
+import {t} from '../../../composables/useI18n'
+import {CRAFT_ESTIMATES, PDF_LAYOUT} from '../../../data/appConfig'
 import type {KnittingConstruction, KnittingRowInstruction, MosaicGrid, YarnRequirement,} from '../../../types/mosaic'
 import {tintHexToRgb} from '../../geometry'
-import {A4_PORTRAIT_H, A4_PORTRAIT_W, computeItemsPerPage, hexToRgbTuple, renderPaginatedTable, type PortraitSectionContext,} from '../pagination'
-import {t} from '../../../composables/useI18n'
+import {A4_PORTRAIT_HEIGHT, A4_PORTRAIT_WIDTH, computeItemsPerPage, hexToRgbTuple, renderPaginatedTable, type PortraitSectionContext,} from '../pagination'
 
 export interface KnittingPdfPayload {
-	stsPer10Cm: number;
+	stitchesPer10Cm: number;
 	rowsPer10Cm: number;
 	construction: KnittingConstruction;
 	codes: Record<number, string>;
@@ -31,7 +32,7 @@ export function renderKnittingChart(
 ): void {
 	const rows = grid.length
 	const columns = grid[0].length
-	const cellHeightMm = cellWidthMm * (knitting.stsPer10Cm / knitting.rowsPer10Cm)
+	const cellHeightMm = cellWidthMm * (knitting.stitchesPer10Cm / knitting.rowsPer10Cm)
 
 	document.setFont(textFont, 'normal')
 	document.setFontSize(Math.max(4, Math.min(9.5, cellHeightMm * 1.9)))
@@ -39,11 +40,11 @@ export function renderKnittingChart(
 	for(let y = 0; y < rows; y++) {
 		for(let x = 0; x < columns; x++) {
 			const cell = grid[y][x]
-			const { red, green, blue } = tintHexToRgb(cell.hex);
+			const {red, green, blue} = tintHexToRgb(cell.hex)
 			const pixelX = startX + x * cellWidthMm
 			const pixelY = startY + y * cellHeightMm
 
-			document.setFillColor(red, green, blue);
+			document.setFillColor(red, green, blue)
 			document.setDrawColor(190, 190, 190)
 			document.setLineWidth(0.1)
 			document.rect(pixelX, pixelY, cellWidthMm, cellHeightMm, 'FD')
@@ -63,11 +64,11 @@ export function renderKnittingChart(
 
 	document.setDrawColor(17, 24, 39)
 	document.setLineWidth(0.35)
-	for(let knitCol = 10; knitCol < columns; knitCol += 10) {
-		const lineX = startX + (columns - knitCol) * cellWidthMm
+	for(let knitColumn = CRAFT_ESTIMATES.majorGridGuideInterval; knitColumn < columns; knitColumn += CRAFT_ESTIMATES.majorGridGuideInterval) {
+		const lineX = startX + (columns - knitColumn) * cellWidthMm
 		document.line(lineX, startY, lineX, startY + gridHeightMm)
 	}
-	for(let knitRow = 10; knitRow < rows; knitRow += 10) {
+	for(let knitRow = CRAFT_ESTIMATES.majorGridGuideInterval; knitRow < rows; knitRow += CRAFT_ESTIMATES.majorGridGuideInterval) {
 		const lineY = startY + (rows - knitRow) * cellHeightMm
 		document.line(startX, lineY, startX + gridWidthMm, lineY)
 	}
@@ -120,15 +121,15 @@ function renderKnittingInstructionsPages(
 	if(rows.length === 0) return
 
 	const {document, title, margin, textFont, addPortraitPage} = ctx
-	const listWidth = A4_PORTRAIT_W - margin * 2
-	const lineHeightMm = 5
-	const headingHeightMm = 8
+	const listWidth = A4_PORTRAIT_WIDTH - margin * 2
+	const lineHeightMm = PDF_LAYOUT.instructionLineHeightMm
+	const headingHeightMm = PDF_LAYOUT.sectionHeadingHeightMm
 
 	document.setFont(textFont, 'normal')
 	document.setFontSize(9)
 
 	const blocks = rows.map((row) => {
-		const floatNote = row.maxFloat > 5 ? t('knitting.rowFloat', {maximum: row.maxFloat}) : ''
+		const floatNote = row.maxFloat > CRAFT_ESTIMATES.knittingMaxSafeFloatStitches ? t('knitting.rowFloat', {maximum: row.maxFloat}) : ''
 		const text = t('knitting.rowLine', {row: row.rowNumber, side: row.side, summary: row.summary}) + floatNote
 		return document.splitTextToSize(text, listWidth) as string[]
 	})
@@ -137,7 +138,7 @@ function renderKnittingInstructionsPages(
 	const startY = addPortraitPage(t('knitting.pdfRowsTitle', {title}))
 	const firstPageLines = Math.max(
 		1,
-		Math.floor((A4_PORTRAIT_H - margin - (startY + headingHeightMm)) / lineHeightMm)
+		Math.floor((A4_PORTRAIT_HEIGHT - margin - (startY + headingHeightMm)) / lineHeightMm)
 	)
 	const targetLinesPerPage = computeItemsPerPage(totalLines, firstPageLines)
 

@@ -10,7 +10,7 @@ describe('knitting PDF mode', () => {
 	it('draws RS/WS arrows for flat knitting and omits WS arrows in the round', () => {
 		const grid: MosaicGrid = Array.from({length: 12}, () => Array(12).fill(navy))
 		const basePayload: KnittingPdfPayload = {
-			stsPer10Cm: 22,
+			stitchesPer10Cm: 22,
 			rowsPer10Cm: 28,
 			construction: 'flat',
 			codes: {[navy.id]: 'A'},
@@ -32,7 +32,7 @@ describe('knitting PDF mode', () => {
 		const {ctx, texts, addedPages} = createModeSpy()
 
 		renderKnittingSupportingPages(ctx, {
-			stsPer10Cm: 22,
+			stitchesPer10Cm: 22,
 			rowsPer10Cm: 28,
 			construction: 'flat',
 			codes: {[navy.id]: 'A', [gold.id]: 'B'},

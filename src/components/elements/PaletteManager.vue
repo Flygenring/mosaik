@@ -1,10 +1,12 @@
 <script setup lang="ts">
 import {computed, reactive, ref} from 'vue'
+import {GRID_LIMITS} from '../../data/appConfig'
 import type {PaletteColor, PresetPalette} from '../../types/mosaic.ts'
 import {PRESET_PALETTES} from '../../data/presetPalettes.ts'
-import ColorSwatch from '../controls/ColorSwatch.vue';
+import ColorSwatch from '../controls/ColorSwatch.vue'
 
 import {useI18n} from '../../composables/useI18n.ts'
+
 const {t} = useI18n()
 
 const useDithering = defineModel<boolean>('useDithering', {required: true})
@@ -24,7 +26,7 @@ const emit = defineEmits<{
 }>()
 
 const selectedPresetId = ref<string>(PRESET_PALETTES[0].id)
-const extractCount = ref<number>(8)
+const extractCount = ref<number>(GRID_LIMITS.defaultExtractColours)
 
 const groupedPresets = computed(() => {
 	const groups = new Map<string, PresetPalette[]>()
@@ -84,7 +86,7 @@ function submitColor() {
 
 			<div class="tool-group">
 				<label><strong>{{ t('palette.extractLabel') }}</strong></label>
-				<input v-model.number="extractCount" class="num-input" max="24" min="2" type="number"/>
+				<input type="number" v-model.number="extractCount" :min="GRID_LIMITS.minExtractColours" :max="GRID_LIMITS.maxExtractColours" class="num-input"/>
 				<button
 					:disabled="!hasImage"
 					class="primary"
@@ -105,7 +107,7 @@ function submitColor() {
 
 				<label>
 					<strong>{{ t('palette.pruneLabel') }}</strong>
-					<input v-model.number="minColorCount" class="num-input" max="50" min="1" type="number"/>
+					<input type="number" v-model.number="minColorCount" :min="GRID_LIMITS.minPruneThreshold" :max="GRID_LIMITS.maxPruneThreshold" class="num-input"/>
 					<span>{{ minColorCount === 1 ? t('palette.pruneOff') : t('palette.pruneTimes') }}</span>
 				</label>
 			</div>
@@ -118,7 +120,7 @@ function submitColor() {
 		<!-- Active Swatches -->
 		<div class="swatch-grid">
 			<div v-for="c in palette" :key="c.id" class="swatch-chip">
-				<ColorSwatch :hex="c.hex" :code="c.code" :name="`${c.name} (${c.symbol})`" />
+				<ColorSwatch :hex="c.hex" :code="c.code" :name="`${c.name} (${c.symbol})`"/>
 				<button :title="t('palette.removeTitle')" class="remove-btn" type="button"
 						@click="emit('remove-color', c.id)">
 					×
@@ -131,8 +133,9 @@ function submitColor() {
 			<input v-model="form.code" :placeholder="t('palette.codePlaceholder')" class="code-input" type="text"/>
 			<input v-model="form.name" :placeholder="t('palette.namePlaceholder')" required type="text"/>
 			<input v-model="form.hex" :title="t('palette.hexTitle')" type="color"/>
-			<input v-model="form.symbol" :placeholder="t('palette.symbolPlaceholder')" class="symbol-input" maxlength="1"
-			       type="text"/>
+			<input v-model="form.symbol" :placeholder="t('palette.symbolPlaceholder')" class="symbol-input"
+				   maxlength="1"
+				   type="text"/>
 			<button type="submit">{{ t('palette.addColour') }}</button>
 		</form>
 	</section>

@@ -1,8 +1,10 @@
 import type {jsPDF} from 'jspdf'
 import {t} from '../../composables/useI18n'
+import {PDF_LAYOUT} from '../../data/appConfig'
+import {A4_PORTRAIT_MM} from '../../data/standards'
 
-export const A4_PORTRAIT_W = 210
-export const A4_PORTRAIT_H = 297
+export const A4_PORTRAIT_WIDTH = A4_PORTRAIT_MM.width
+export const A4_PORTRAIT_HEIGHT = A4_PORTRAIT_MM.height
 
 export interface PortraitSectionContext {
 	document: jsPDF;
@@ -26,7 +28,7 @@ export interface TableColumn {
 export function computeItemsPerPage(
 	totalItems: number,
 	firstPageCapacity: number,
-	fillRatio = 0.8
+	fillRatio: number = PDF_LAYOUT.tableFillRatio
 ): number {
 	const capacity = Math.max(1, Math.floor(firstPageCapacity))
 	if(totalItems <= capacity) return capacity
@@ -48,10 +50,12 @@ export function renderPaginatedTable<T>(
 	const {document, title, margin, textFont, addPortraitPage} = ctx
 	const {sectionTitle, columns, items, renderRow} = opts
 
-	const rowHeightMm = 7
-	const tableHeaderHeightMm = 7
-	const sectionHeadingHeightMm = 8
-	const listWidth = A4_PORTRAIT_W - margin * 2
+	const {
+		tableRowHeightMm: rowHeightMm,
+		tableHeaderHeightMm,
+		sectionHeadingHeightMm,
+	} = PDF_LAYOUT
+	const listWidth = A4_PORTRAIT_WIDTH - margin * 2
 	const materialsTitle = t('pdf.materialsTitle', {title})
 
 	const drawHeaderBar = (y: number): number => {
@@ -76,10 +80,7 @@ export function renderPaginatedTable<T>(
 
 	const firstPageRows = Math.max(
 		1,
-		Math.floor(
-			(A4_PORTRAIT_H - margin - (startY + sectionHeadingHeightMm + tableHeaderHeightMm)) /
-			rowHeightMm
-		)
+		Math.floor((A4_PORTRAIT_HEIGHT - margin - (startY + sectionHeadingHeightMm + tableHeaderHeightMm)) / rowHeightMm)
 	)
 	const rowsPerPage = computeItemsPerPage(items.length, firstPageRows)
 

@@ -1,9 +1,11 @@
 import type {KnittingConstruction, KnittingRowInstruction, KnittingTechnique, MosaicGrid, PaletteColor, YarnRequirement,} from '../types/mosaic'
 import {t} from '../composables/useI18n'
+import {CRAFT_ESTIMATES} from '../data/appConfig'
+import {MEASUREMENT_STANDARDS} from '../data/standards'
 import {tintHexToCss} from './geometry.ts'
 
 export interface KnittingSettings {
-	stsPer10Cm: number;
+	stitchesPer10Cm: number;
 	rowsPer10Cm: number;
 	ballMetres: number;
 	technique: KnittingTechnique;
@@ -13,16 +15,16 @@ export interface KnittingSettings {
 export interface YarnWeightPreset {
 	id: 'fingering' | 'dk' | 'worsted' | 'chunky';
 	label: string;
-	stsPer10Cm: number;
+	stitchesPer10Cm: number;
 	rowsPer10Cm: number;
 	ballMetres: number;
 }
 
 export const YARN_WEIGHT_PRESETS: YarnWeightPreset[] = [
-	{id: 'fingering', label: 'Fingering / 4-ply', stsPer10Cm: 28, rowsPer10Cm: 36, ballMetres: 200},
-	{id: 'dk', label: 'DK / 8-ply', stsPer10Cm: 22, rowsPer10Cm: 28, ballMetres: 100},
-	{id: 'worsted', label: 'Worsted / Aran', stsPer10Cm: 18, rowsPer10Cm: 24, ballMetres: 100},
-	{id: 'chunky', label: 'Chunky / Bulky', stsPer10Cm: 14, rowsPer10Cm: 18, ballMetres: 60},
+	{id: 'fingering', label: 'Fingering / 4-ply', stitchesPer10Cm: 28, rowsPer10Cm: 36, ballMetres: 200},
+	{id: 'dk', label: 'DK / 8-ply', stitchesPer10Cm: 22, rowsPer10Cm: 28, ballMetres: 100},
+	{id: 'worsted', label: 'Worsted / Aran', stitchesPer10Cm: 18, rowsPer10Cm: 24, ballMetres: 100},
+	{id: 'chunky', label: 'Chunky / Bulky', stitchesPer10Cm: 14, rowsPer10Cm: 18, ballMetres: 60},
 ]
 
 /** Assigns short yarn codes (A, B, ..., Z, AA...) ordered by stitch count. */
@@ -132,9 +134,12 @@ export function estimateYarnRequirements(
 		}
 	}
 
-	const stitchWidthMm = 100 / Math.max(1, settings.stsPer10Cm)
-	const rowHeightMm = 100 / Math.max(1, settings.rowsPer10Cm)
-	const overhead = settings.technique === 'stranded' ? 1.25 : 1.15
+	const stitchWidthMm = MEASUREMENT_STANDARDS.millimetresPer10Cm / Math.max(1, settings.stitchesPer10Cm)
+	const rowHeightMm = MEASUREMENT_STANDARDS.millimetresPer10Cm / Math.max(1, settings.rowsPer10Cm)
+	const overhead =
+		settings.technique === 'stranded'
+			? CRAFT_ESTIMATES.knittingStrandedOverhead
+			: CRAFT_ESTIMATES.knittingIntarsiaOverhead
 	const mmPerStitch = (2 * stitchWidthMm + 2 * rowHeightMm) * overhead
 	const ballMetres = Math.max(1, settings.ballMetres)
 
@@ -154,13 +159,13 @@ export function estimateYarnRequirements(
 
 export function finishedSizeCm(
 	grid: MosaicGrid,
-	stsPer10Cm: number,
+	stitchesPer10Cm: number,
 	rowsPer10Cm: number
 ): {widthCm: string; heightCm: string} {
 	const rows = grid.length
 	const columns = grid[0]?.length ?? 0
 	return {
-		widthCm: ((columns / Math.max(1, stsPer10Cm)) * 10).toFixed(1),
+		widthCm: ((columns / Math.max(1, stitchesPer10Cm)) * 10).toFixed(1),
 		heightCm: ((rows / Math.max(1, rowsPer10Cm)) * 10).toFixed(1),
 	}
 }
@@ -169,7 +174,7 @@ export function renderKnittingChart(
 	canvas: HTMLCanvasElement,
 	grid: MosaicGrid,
 	codes: Map<number, string>,
-	stsPer10Cm: number,
+	stitchesPer10Cm: number,
 	rowsPer10Cm: number,
 	construction: KnittingConstruction = 'flat',
 	cellWidth = 24
@@ -178,7 +183,7 @@ export function renderKnittingChart(
 	const columns = grid[0]?.length ?? 0
 	if(!rows || !columns) return
 
-	const cellHeight = Math.max(12, Math.round(cellWidth * (stsPer10Cm / rowsPer10Cm)))
+	const cellHeight = Math.max(12, Math.round(cellWidth * (stitchesPer10Cm / rowsPer10Cm)))
 	const leftRulerW = construction === 'flat' ? 20 : 0
 	const rightRulerW = 44
 	const rulerH = 24
@@ -244,7 +249,7 @@ export function renderKnittingChart(
  */
 export function findDuplicateStitchCandidates(
 	grid: MosaicGrid,
-	maxStitches = 12
+	maximumStitches: number = CRAFT_ESTIMATES.knittingDuplicateStitchMaxCells
 ): Set<number> {
 	const rows = grid.length
 	const columns = grid[0]?.length ?? 0
@@ -269,7 +274,7 @@ export function findDuplicateStitchCandidates(
 
 	const candidates = new Set<number>()
 	for(const [id, count] of counts.entries()) {
-		if(count <= maxStitches && !hasAdjacentSame.has(id)) {
+		if(count <= maximumStitches && !hasAdjacentSame.has(id)) {
 			candidates.add(id)
 		}
 	}

@@ -5,6 +5,7 @@ import {YARN_WEIGHT_PRESETS, buildKnittingRows, buildYarnCodes, estimateYarnRequ
 import {usePdfExport} from '../../composables/usePdfExport.ts'
 
 import {useI18n} from '../../composables/useI18n.ts'
+import {CANVAS_CELL_PX, CRAFT_ESTIMATES} from '../../data/appConfig.ts'
 const {t} = useI18n()
 
 const props = defineProps<{
@@ -12,7 +13,7 @@ const props = defineProps<{
 }>()
 
 const selectedWeightId = ref<string>('dk')
-const stsPer10Cm = ref(22)
+const stitchesPer10Cm = ref(22)
 const rowsPer10Cm = ref(28)
 const ballMetres = ref(100)
 const technique = ref<KnittingTechnique>('stranded')
@@ -25,7 +26,7 @@ const yarnCodes = computed(() => buildYarnCodes(props.grid))
 
 const yarnList = computed(() =>
 	estimateYarnRequirements(props.grid, yarnCodes.value, {
-		stsPer10Cm: stsPer10Cm.value,
+		stitchesPer10Cm: stitchesPer10Cm.value,
 		rowsPer10Cm: rowsPer10Cm.value,
 		ballMetres: ballMetres.value,
 		technique: technique.value,
@@ -38,11 +39,11 @@ const writtenRows = computed(() =>
 )
 
 const longFloatRows = computed(() =>
-	writtenRows.value.filter((row) => row.maxFloat > 5).length
+	writtenRows.value.filter((row) => row.maxFloat > CRAFT_ESTIMATES.knittingMaxSafeFloatStitches).length
 )
 
 const dimensions = computed(() =>
-	finishedSizeCm(props.grid, stsPer10Cm.value, rowsPer10Cm.value)
+	finishedSizeCm(props.grid, stitchesPer10Cm.value, rowsPer10Cm.value)
 )
 
 function draw() {
@@ -51,9 +52,10 @@ function draw() {
 			canvasRef.value,
 			props.grid,
 			yarnCodes.value,
-			stsPer10Cm.value,
+			stitchesPer10Cm.value,
 			rowsPer10Cm.value,
-			construction.value
+			construction.value,
+			CANVAS_CELL_PX.knitting
 		)
 	}
 }
@@ -61,7 +63,7 @@ function draw() {
 function applyYarnWeight() {
 	const preset = YARN_WEIGHT_PRESETS.find((p) => p.id === selectedWeightId.value)
 	if(!preset) return
-	stsPer10Cm.value = preset.stsPer10Cm
+	stitchesPer10Cm.value = preset.stitchesPer10Cm
 	rowsPer10Cm.value = preset.rowsPer10Cm
 	ballMetres.value = preset.ballMetres
 }
@@ -91,7 +93,7 @@ function downloadPdf() {
 		grid: props.grid,
 		summary: [],
 		knitting: {
-			stsPer10Cm: stsPer10Cm.value,
+			stitchesPer10Cm: stitchesPer10Cm.value,
 			yarn: yarnList.value,
 			rows: writtenRows.value,
 			construction: construction.value,
@@ -102,7 +104,7 @@ function downloadPdf() {
 	})
 }
 
-watch([() => props.grid, stsPer10Cm, rowsPer10Cm, construction], draw, {deep: true})
+watch([() => props.grid, stitchesPer10Cm, rowsPer10Cm, construction], draw, {deep: true})
 onMounted(draw)
 </script>
 
@@ -112,7 +114,7 @@ onMounted(draw)
 			<div class="knit-controls">
 				<label>
 					{{ t('knitting.stitches') }}
-					<input v-model.number="stsPer10Cm" class="num" max="50" min="6" type="number"/>
+					<input v-model.number="stitchesPer10Cm" class="num" max="50" min="6" type="number"/>
 				</label>
 				<label>
 					{{ t('knitting.rows') }}
@@ -192,7 +194,7 @@ onMounted(draw)
 		<ol class="row-list">
 			<li v-for="row in writtenRows" :key="row.rowNumber">
 				{{ t('knitting.rowLine', {row: row.rowNumber, side: row.side, summary: row.summary}) }}
-				<span v-if="row.maxFloat > 5" class="float-note">
+				<span v-if="row.maxFloat > CRAFT_ESTIMATES.knittingMaxSafeFloatStitches" class="float-note">
 					{{ t('knitting.rowFloat', {maximum: row.maxFloat}) }}
 				</span>
 			</li>

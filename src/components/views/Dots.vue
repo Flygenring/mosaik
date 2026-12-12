@@ -11,6 +11,7 @@ import {
 import ColorSwatch from '../controls/ColorSwatch.vue'
 import PillGroup from '../controls/PillGroup.vue'
 import OutputToolbar from '../elements/OutputToolbar.vue'
+import {CANVAS_CELL_PX} from '../../data/appConfig.ts'
 
 type BaseTileMode = 'round' | 'both' | 'square';
 
@@ -53,7 +54,7 @@ const totalTiles = computed(() =>
 
 function draw() {
 	if(canvasRef.value && props.grid.length) {
-		renderDotsCanvas(canvasRef.value, props.grid, placements.value, 22)
+		renderDotsCanvas(canvasRef.value, props.grid, placements.value, CANVAS_CELL_PX.dots)
 	}
 }
 

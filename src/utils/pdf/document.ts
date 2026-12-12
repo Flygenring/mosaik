@@ -1,30 +1,16 @@
 import type {jsPDF} from 'jspdf'
+import {t, useI18n} from '../../composables/useI18n'
+import {PDF_LAYOUT} from '../../data/appConfig'
+import {ISO_PAPER_SERIES, type IsoPaperFormat, type IsoPaperSpec} from '../../data/standards'
 import type {OutputMode} from '../../types/mosaic'
 
-import {t, useI18n} from '../../composables/useI18n'
-
-export type IsoPaperFormat = 'a4' | 'a3' | 'a2' | 'a1' | 'a0';
-
-export interface IsoSpec {
-	format: IsoPaperFormat;
-	label: string;
-	shortMm: number;
-	longMm: number;
-}
+export type { IsoPaperFormat, IsoPaperSpec };
 
 export interface PageHeaderMeta {
 	title: string;
 	createdDate: string;
 	isLandscape: boolean;
 }
-
-export const ISO_SERIES: IsoSpec[] = [
-	{format: 'a4', label: 'ISO A4', shortMm: 210, longMm: 297},
-	{format: 'a3', label: 'ISO A3', shortMm: 297, longMm: 420},
-	{format: 'a2', label: 'ISO A2', shortMm: 420, longMm: 594},
-	{format: 'a1', label: 'ISO A1', shortMm: 594, longMm: 841},
-	{format: 'a0', label: 'ISO A0', shortMm: 841, longMm: 1189},
-]
 
 let cachedNotoSansBase64: string | null = null
 let cachedNotoSymbolsBase64: string | null = null
@@ -93,18 +79,10 @@ export function pickBestIsoFormat(
 	mode: OutputMode,
 	margin: number,
 	headerBandMm: number
-): IsoSpec {
-	const minCellMmByMode: Record<OutputMode, number> = {
-		'cross-stitch': 4.2,
-		knitting: 4.2,
-		dots: 3.5,
-		studs: 3.2,
-		mosaic: 2.5,
-	}
+): IsoPaperSpec {
+	const minCellMm = PDF_LAYOUT.minCellMmByMode[mode]
 
-	const minCellMm = minCellMmByMode[mode]
-
-	for(const spec of ISO_SERIES) {
+	for(const spec of ISO_PAPER_SERIES) {
 		const pageW = isLandscape ? spec.longMm : spec.shortMm
 		const pageH = isLandscape ? spec.shortMm : spec.longMm
 		const availW = pageW - margin * 2 - (isLandscape ? headerBandMm : 0)
@@ -115,7 +93,7 @@ export function pickBestIsoFormat(
 		}
 	}
 
-	return ISO_SERIES[ISO_SERIES.length - 1]
+	return ISO_PAPER_SERIES[ISO_PAPER_SERIES.length - 1]
 }
 
 export function drawShortEdgeHeader(

@@ -6,6 +6,7 @@ import type {ColorRequirement, MosaicGrid, StudShape} from '../../types/mosaic'
 import {exportCanvasWithLegend, renderStudTemplate} from '../../utils/canvasRenderers'
 import ColorSwatch from '../controls/ColorSwatch.vue'
 import OutputToolbar from '../elements/OutputToolbar.vue'
+import {CANVAS_CELL_PX} from '../../data/appConfig.ts'
 
 const props = defineProps<{
 	grid: MosaicGrid;
@@ -27,7 +28,7 @@ const shapeLabel = computed(() =>
 
 function draw() {
 	if(canvasRef.value && props.grid.length) {
-		renderStudTemplate(canvasRef.value, props.grid, 16, studShape.value)
+		renderStudTemplate(canvasRef.value, props.grid, CANVAS_CELL_PX.studs, studShape.value)
 	}
 }
 

@@ -1,10 +1,13 @@
 <script setup lang="ts">
 import {onMounted, ref, watch} from 'vue'
-import type {ColorRequirement, MosaicGrid} from '../../types/mosaic.ts'
-import {exportCanvasWithLegend, renderCrossStitchChart} from '../../utils/canvasRenderers.ts'
-import {usePdfExport} from '../../composables/usePdfExport.ts'
+import type {ColorRequirement, MosaicGrid} from '../../types/mosaic'
+import {exportCanvasWithLegend, renderCrossStitchChart} from '../../utils/canvasRenderers'
+import {usePdfExport} from '../../composables/usePdfExport'
 
-import {useI18n} from '../../composables/useI18n.ts'
+import {useI18n} from '../../composables/useI18n'
+import {MEASUREMENT_STANDARDS} from '../../data/standards.ts'
+import {CANVAS_CELL_PX} from '../../data/appConfig.ts'
+
 const {t} = useI18n()
 
 const props = defineProps<{
@@ -20,7 +23,7 @@ const {isExportingPdf, triggerPdfExport} = usePdfExport()
 
 function draw() {
 	if(canvasRef.value && props.grid.length) {
-		renderCrossStitchChart(canvasRef.value, props.grid)
+		renderCrossStitchChart(canvasRef.value, props.grid, CANVAS_CELL_PX.crossStitch)
 	}
 }
 
@@ -61,15 +64,13 @@ onMounted(draw)
 
 <template>
 	<div>
-		<OutputToolbar :is-exporting-pdf="isExportingPdf" :has-legend-export="true" @export-png="downloadPng" @export-pdf="downloadPdf">
+		<OutputToolbar :is-exporting-pdf="isExportingPdf" :has-legend-export="true" @export-png="downloadPng"
+		               @export-pdf="downloadPdf">
 			<div class="stitch-options">
 				<label>
 					{{ t('stitch.fabric') }}
 					<select v-model.number="fabricCount">
-						<option :value="11">11-count Aida</option>
-						<option :value="14">14-count Aida (Standard)</option>
-						<option :value="16">16-count Aida</option>
-						<option :value="18">18-count Aida</option>
+						<option v-for="count in MEASUREMENT_STANDARDS.aidaCounts" :key="count" :value="count">{{ t('stitch.fabricUnit', { count }) }}</option>
 					</select>
 				</label>
 
@@ -99,7 +100,9 @@ onMounted(draw)
 			<tbody>
 			<tr v-for="item in summary" :key="item.id">
 				<td><strong>{{ item.symbol }}</strong></td>
-				<td><ColorSwatch :hex="item.hex" :code="item.code" :name="item.name" /></td>
+				<td>
+					<ColorSwatch :hex="item.hex" :code="item.code" :name="item.name"/>
+				</td>
 				<td>{{ item.count }}</td>
 				<td>{{ item.meters }} m</td>
 				<td>{{ item.skeins }}</td>

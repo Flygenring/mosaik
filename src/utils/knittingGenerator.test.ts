@@ -51,14 +51,14 @@ describe('knittingGenerator', () => {
 		const codes = buildYarnCodes(grid)
 
 		const stranded = estimateYarnRequirements(grid, codes, {
-			stsPer10Cm: 22,
+			stitchesPer10Cm: 22,
 			rowsPer10Cm: 28,
 			ballMetres: 100,
 			technique: 'stranded',
 			construction: 'flat',
 		})
 		const intarsia = estimateYarnRequirements(grid, codes, {
-			stsPer10Cm: 22,
+			stitchesPer10Cm: 22,
 			rowsPer10Cm: 28,
 			ballMetres: 100,
 			technique: 'intarsia',
