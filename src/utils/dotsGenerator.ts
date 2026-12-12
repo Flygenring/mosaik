@@ -1,5 +1,6 @@
 import type {DotsEnabledShapes, DotsPartRequirement, DotsShape, DotsTilePlacement, MosaicGrid, PaletteColor,} from '../types/mosaic'
 import {findClosestColor, hexToRgb} from './colorMath'
+import {t} from '../composables/useI18n'
 
 export const DEFAULT_DOTS_SHAPES: DotsEnabledShapes = {
 	round2x2: true,
@@ -19,16 +20,16 @@ export function generateDotsLayout(
 	shapes: DotsEnabledShapes = DEFAULT_DOTS_SHAPES
 ): DotsTilePlacement[] {
 	const rows = grid.length
-	const cols = grid[0]?.length ?? 0
-	if(!rows || !cols) return []
+	const columns = grid[0]?.length ?? 0
+	if(!rows || !columns) return []
 
-	const visited = Array.from({length: rows}, () => Array(cols).fill(false))
+	const visited = Array.from({length: rows}, () => Array(columns).fill(false))
 	const placements: DotsTilePlacement[] = []
 
 	// Pass 1: 2×2 round tiles
 	if(shapes.round2x2) {
 		for(let y = 0; y < rows - 1; y++) {
-			for(let x = 0; x < cols - 1; x++) {
+			for(let x = 0; x < columns - 1; x++) {
 				if(visited[y][x] || visited[y][x + 1] || visited[y + 1][x] || visited[y + 1][x + 1]) {
 					continue
 				}
@@ -47,12 +48,12 @@ export function generateDotsLayout(
 
 	// Pass 2: 1×1 tiles respecting allowed shapes
 	const same = (x: number, y: number, id: number) =>
-		y >= 0 && y < rows && x >= 0 && x < cols && grid[y][x].id === id
+		y >= 0 && y < rows && x >= 0 && x < columns && grid[y][x].id === id
 
 	const fallback1x1 = primary1x1Shape(shapes)
 
 	for(let y = 0; y < rows; y++) {
-		for(let x = 0; x < cols; x++) {
+		for(let x = 0; x < columns; x++) {
 			if(visited[y][x]) continue
 			visited[y][x] = true
 
@@ -65,10 +66,10 @@ export function generateDotsLayout(
 			let shape: DotsShape = fallback1x1
 
 			if(shapes.quarter1x1) {
-				if(!up && !left && down && right) shape = '1x1-quarter-br'
-				else if(!up && !right && down && left) shape = '1x1-quarter-bl'
-				else if(!down && !left && up && right) shape = '1x1-quarter-tr'
-				else if(!down && !right && up && left) shape = '1x1-quarter-tl'
+				if(!up && !left && down && right) shape = '1x1-quarter-bottom-right'
+				else if(!up && !right && down && left) shape = '1x1-quarter-bottom-left'
+				else if(!down && !left && up && right) shape = '1x1-quarter-top-right'
+				else if(!down && !right && up && left) shape = '1x1-quarter-top-left'
 			}
 
 			if(shape === fallback1x1 && !up && !down && !left && !right && shapes.round1x1) {
@@ -224,13 +225,13 @@ export function summarizeDotsParts(placements: DotsTilePlacement[]): DotsPartReq
 	const map = new Map<string, DotsPartRequirement>()
 
 	const shapeNames: Record<DotsShape, string> = {
-		'1x1-round': '1×1 Round Tile',
-		'1x1-square': '1×1 Square Tile',
-		'1x1-quarter-tl': '1×1 Quarter-Circle Tile',
-		'1x1-quarter-tr': '1×1 Quarter-Circle Tile',
-		'1x1-quarter-bl': '1×1 Quarter-Circle Tile',
-		'1x1-quarter-br': '1×1 Quarter-Circle Tile',
-		'2x2-round': '2×2 Round Tile',
+		'1x1-round': t('dots.shape.1x1-round'),
+		'1x1-square': t('dots.shape.1x1-square'),
+		'1x1-quarter-top-left': t('dots.shape.1x1-quarter'),
+		'1x1-quarter-top-right': t('dots.shape.1x1-quarter'),
+		'1x1-quarter-bottom-left': t('dots.shape.1x1-quarter'),
+		'1x1-quarter-bottom-right': t('dots.shape.1x1-quarter'),
+		'2x2-round': t('dots.shape.2x2-round'),
 	}
 
 	for(const p of placements) {
@@ -254,10 +255,10 @@ export function renderDotsCanvas(
 	cellSize = 22
 ): void {
 	const rows = grid.length
-	const cols = grid[0]?.length ?? 0
-	if(!rows || !cols) return
+	const columns = grid[0]?.length ?? 0
+	if(!rows || !columns) return
 
-	canvas.width = cols * cellSize
+	canvas.width = columns * cellSize
 	canvas.height = rows * cellSize
 
 	const ctx = canvas.getContext('2d')
@@ -268,7 +269,7 @@ export function renderDotsCanvas(
 
 	ctx.fillStyle = '#2a2e36'
 	for(let y = 0; y < rows; y++) {
-		for(let x = 0; x < cols; x++) {
+		for(let x = 0; x < columns; x++) {
 			ctx.beginPath()
 			ctx.arc((x + 0.5) * cellSize, (y + 0.5) * cellSize, cellSize * 0.22, 0, Math.PI * 2)
 			ctx.fill()
@@ -315,22 +316,22 @@ function drawQuarterCircle(
 ): void {
 	const r = cellSize - pad * 2
 	ctx.beginPath()
-	if(shape === '1x1-quarter-br') {
+	if(shape === '1x1-quarter-bottom-right') {
 		const cx = px + cellSize - pad
 		const cy = py + cellSize - pad
 		ctx.moveTo(cx, cy)
 		ctx.arc(cx, cy, r, Math.PI, Math.PI * 1.5)
-	} else if(shape === '1x1-quarter-bl') {
+	} else if(shape === '1x1-quarter-bottom-left') {
 		const cx = px + pad
 		const cy = py + cellSize - pad
 		ctx.moveTo(cx, cy)
 		ctx.arc(cx, cy, r, Math.PI * 1.5, Math.PI * 2)
-	} else if(shape === '1x1-quarter-tr') {
+	} else if(shape === '1x1-quarter-top-right') {
 		const cx = px + cellSize - pad
 		const cy = py + pad
 		ctx.moveTo(cx, cy)
 		ctx.arc(cx, cy, r, Math.PI * 0.5, Math.PI)
-	} else if(shape === '1x1-quarter-tl') {
+	} else if(shape === '1x1-quarter-top-left') {
 		const cx = px + pad
 		const cy = py + pad
 		ctx.moveTo(cx, cy)

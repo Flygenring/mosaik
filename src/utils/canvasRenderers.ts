@@ -2,16 +2,16 @@ import type {ColorRequirement, MosaicGrid, StudShape} from '../types/mosaic'
 
 export function renderNormalMosaic(canvas: HTMLCanvasElement, grid: MosaicGrid, cellSize = 20): void {
 	const rows = grid.length
-	const cols = grid[0]?.length ?? 0
-	if(!rows || !cols) return
+	const columns = grid[0]?.length ?? 0
+	if(!rows || !columns) return
 
-	canvas.width = cols * cellSize
+	canvas.width = columns * cellSize
 	canvas.height = rows * cellSize
 	const ctx = canvas.getContext('2d')
 	if(!ctx) return
 
 	for(let y = 0; y < rows; y++) {
-		for(let x = 0; x < cols; x++) {
+		for(let x = 0; x < columns; x++) {
 			ctx.fillStyle = grid[y][x].hex
 			ctx.fillRect(x * cellSize, y * cellSize, cellSize, cellSize)
 			ctx.strokeStyle = 'rgba(0, 0, 0, 0.08)'
@@ -23,10 +23,10 @@ export function renderNormalMosaic(canvas: HTMLCanvasElement, grid: MosaicGrid, 
 
 export function renderStudTemplate(canvas: HTMLCanvasElement, grid: MosaicGrid, cellSize = 20, studShape: StudShape = 'round'): void {
 	const rows = grid.length
-	const cols = grid[0]?.length ?? 0
-	if(!rows || !cols) return
+	const columns = grid[0]?.length ?? 0
+	if(!rows || !columns) return
 
-	canvas.width = cols * cellSize
+	canvas.width = columns * cellSize
 	canvas.height = rows * cellSize
 	const ctx = canvas.getContext('2d')
 	if(!ctx) return
@@ -36,7 +36,7 @@ export function renderStudTemplate(canvas: HTMLCanvasElement, grid: MosaicGrid, 
 	ctx.fillRect(0, 0, canvas.width, canvas.height)
 
 	for(let y = 0; y < rows; y++) {
-		for(let x = 0; x < cols; x++) {
+		for(let x = 0; x < columns; x++) {
 			const cell = grid[y][x]
 			const cx = x * cellSize + cellSize / 2
 			const cy = y * cellSize + cellSize / 2
@@ -68,10 +68,10 @@ export function renderStudTemplate(canvas: HTMLCanvasElement, grid: MosaicGrid, 
 
 export function renderCrossStitchChart(canvas: HTMLCanvasElement, grid: MosaicGrid, cellSize = 24): void {
 	const rows = grid.length
-	const cols = grid[0]?.length ?? 0
-	if(!rows || !cols) return
+	const columns = grid[0]?.length ?? 0
+	if(!rows || !columns) return
 
-	canvas.width = cols * cellSize
+	canvas.width = columns * cellSize
 	canvas.height = rows * cellSize
 	const ctx = canvas.getContext('2d')
 	if(!ctx) return
@@ -83,7 +83,7 @@ export function renderCrossStitchChart(canvas: HTMLCanvasElement, grid: MosaicGr
 	ctx.textBaseline = 'middle'
 
 	for(let y = 0; y < rows; y++) {
-		for(let x = 0; x < cols; x++) {
+		for(let x = 0; x < columns; x++) {
 			const cell = grid[y][x]
 			const px = x * cellSize
 			const py = y * cellSize
@@ -106,7 +106,7 @@ export function renderCrossStitchChart(canvas: HTMLCanvasElement, grid: MosaicGr
 	// Bold 10x10 counting lines
 	ctx.strokeStyle = '#000000'
 	ctx.lineWidth = 1.5
-	for(let x = 0; x <= cols; x += 10) {
+	for(let x = 0; x <= columns; x += 10) {
 		ctx.beginPath()
 		ctx.moveTo(x * cellSize, 0)
 		ctx.lineTo(x * cellSize, canvas.height)

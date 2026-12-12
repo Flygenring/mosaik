@@ -1,6 +1,7 @@
 import type {jsPDF} from 'jspdf'
 import type {ColorRequirement, MosaicGrid, StudShape} from '../../../types/mosaic'
 import {hexToRgbTuple, renderPaginatedTable, type PortraitSectionContext,} from '../pagination'
+import {t} from '../../../composables/useI18n'
 
 export function renderStudsChart(
 	doc: jsPDF,
@@ -11,13 +12,13 @@ export function renderStudsChart(
 	studShape: StudShape = 'round'
 ): void {
 	const rows = grid.length
-	const cols = grid[0].length
+	const columns = grid[0].length
 
 	doc.setFillColor(30, 30, 30)
-	doc.rect(startX, startY, cols * cellMm, rows * cellMm, 'F')
+	doc.rect(startX, startY, columns * cellMm, rows * cellMm, 'F')
 
 	for(let y = 0; y < rows; y++) {
-		for(let x = 0; x < cols; x++) {
+		for(let x = 0; x < columns; x++) {
 			const [r, g, b] = hexToRgbTuple(grid[y][x].hex)
 			const cx = startX + x * cellMm + cellMm / 2
 			const cy = startY + y * cellMm + cellMm / 2
@@ -54,11 +55,10 @@ export function renderStudsMaterials(
 	const {doc, margin, textFont} = ctx
 
 	renderPaginatedTable(ctx, {
-		sectionTitle:
-			studShape === 'square' ? '1×1 Square Tile Parts List' : '1×1 Round Tile Parts List',
+		sectionTitle: t(studShape === 'square' ? 'studs.pdfListSquare' : 'studs.pdfListRound'),
 		columns: [
-			{label: 'Colour code & name', offsetX: 10},
-			{label: 'Required tiles', offsetX: 145},
+			{label: t('studs.columnColour'), offsetX: 10},
+			{label: t('studs.columnQuantity'), offsetX: 145},
 		],
 		items: summary,
 		renderRow: (item, cursorY) => {

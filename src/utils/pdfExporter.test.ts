@@ -138,7 +138,7 @@ describe('exportVectorPdf', () => {
 			summary,
 		})
 
-		// 70 cols * 4.2mm = 294mm > A4 landscape width, so it steps up to A3 landscape
+		// 70 columns * 4.2mm = 294mm > A4 landscape width, so it steps up to A3 landscape
 		expect(recorder.pages[0]).toEqual({format: 'a3', orientation: 'landscape'})
 
 		// Materials pages stay A4 portrait and split 38 rows into 19 + 19

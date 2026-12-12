@@ -1,6 +1,7 @@
 import type {jsPDF} from 'jspdf'
 import type {ColorRequirement, MosaicGrid} from '../../../types/mosaic'
 import {hexToRgbTuple, renderPaginatedTable, type PortraitSectionContext,} from '../pagination'
+import {t} from '../../../composables/useI18n'
 
 export function renderCrossStitchChart(
 	doc: jsPDF,
@@ -11,13 +12,13 @@ export function renderCrossStitchChart(
 	symbolFont: string
 ): void {
 	const rows = grid.length
-	const cols = grid[0].length
+	const columns = grid[0].length
 
 	doc.setFont(symbolFont, 'normal')
 	doc.setFontSize(Math.max(4, Math.min(11, cellMm * 2.1)))
 
 	for(let y = 0; y < rows; y++) {
-		for(let x = 0; x < cols; x++) {
+		for(let x = 0; x < columns; x++) {
 			const cell = grid[y][x]
 			const [r, g, b] = hexToRgbTuple(cell.hex)
 			const px = startX + x * cellMm
@@ -39,11 +40,11 @@ export function renderCrossStitchChart(
 
 	doc.setDrawColor(0, 0, 0)
 	doc.setLineWidth(0.35)
-	for(let x = 0; x <= cols; x += 10) {
+	for(let x = 0; x <= columns; x += 10) {
 		doc.line(startX + x * cellMm, startY, startX + x * cellMm, startY + rows * cellMm)
 	}
 	for(let y = 0; y <= rows; y += 10) {
-		doc.line(startX, startY + y * cellMm, startX + cols * cellMm, startY + y * cellMm)
+		doc.line(startX, startY + y * cellMm, startX + columns * cellMm, startY + y * cellMm)
 	}
 }
 
@@ -54,13 +55,13 @@ export function renderCrossStitchMaterials(
 	const {doc, margin, textFont, symbolFont} = ctx
 
 	renderPaginatedTable(ctx, {
-		sectionTitle: 'Cross-Stitch Floss Key & Thread Estimates',
+		sectionTitle: t('stitch.pdfListTitle'),
 		columns: [
-			{label: 'Sym', offsetX: 2},
-			{label: 'Colour code & name', offsetX: 18},
-			{label: 'Stitches', offsetX: 105},
-			{label: 'Est. thread', offsetX: 130},
-			{label: 'Skeins (8m)', offsetX: 158},
+			{label: t('stitch.columnSymbol'), offsetX: 2},
+			{label: t('stitch.columnName'), offsetX: 18},
+			{label: t('stitch.columnStitches'), offsetX: 105},
+			{label: t('stitch.columnThread'), offsetX: 130},
+			{label: t('stitch.columnSkeins'), offsetX: 158},
 		],
 		items: summary,
 		renderRow: (item, cursorY) => {

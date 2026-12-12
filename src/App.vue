@@ -5,6 +5,11 @@ import type {OutputMode, PresetPalette} from './types/mosaic'
 
 import logoUrl from './assets/logo-m.png'
 
+import {LOCALES} from './data/locales'
+import {useI18n} from './composables/useI18n'
+
+const {locale, locales, t} = useI18n()
+
 import {useMosaicProcessor} from './composables/useMosaicProcessor'
 import {preloadPdfExporter} from './composables/usePdfExport'
 
@@ -33,6 +38,7 @@ onMounted(() => {
 
 const activeTab = ref<OutputMode>('mosaic')
 const showAbout = ref(false)
+
 const GITHUB_REPO_URL = 'https://github.com/Flygenring/mosaik'
 
 const {
@@ -71,27 +77,40 @@ function handleLoadPreset(preset: PresetPalette): void {
 			<h1>mosaik</h1>
 
 			<div class="header-actions">
+				<div aria-label="Language" class="pill-group" role="group">
+					<button
+						v-for="code in locales"
+						:key="code"
+						:aria-pressed="locale === code"
+						:class="['pill', { active: locale === code }]"
+						type="button"
+						@click="locale = code"
+					>
+						{{ LOCALES[code].name }}
+					</button>
+				</div>
+
 				<button
-					type="button"
-					:class="{ primary: showAbout }"
 					:aria-pressed="showAbout"
+					:class="{ primary: showAbout }"
+					type="button"
 					@click="showAbout = !showAbout"
 				>
-					{{ showAbout ? 'Editor' : 'About' }}
+					{{ showAbout ? t('nav.editor') : t('nav.about') }}
 				</button>
 				<a
-					class="header-link"
 					:href="GITHUB_REPO_URL"
-					target="_blank"
+					class="header-link"
 					rel="noopener noreferrer"
+					target="_blank"
 				>
 					<svg
+						aria-hidden="true"
 						class="github-icon"
+						fill="currentColor"
+						height="16"
 						viewBox="0 0 16 16"
 						width="16"
-						height="16"
-						fill="currentColor"
-						aria-hidden="true"
 					>
 						<path
 							d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38
@@ -108,9 +127,7 @@ function handleLoadPreset(preset: PresetPalette): void {
 				</a>
 			</div>
 
-			<p class="subtitle">
-				Turn digital images into patterns for regular mosaics, stitching, needlepoint, colourwork knitting, bead weaving, and other grid and dot-based crafting.
-			</p>
+			<p class="subtitle">{{ t('app.subtitle') }}</p>
 		</header>
 
 		<AboutView v-if="showAbout" @close="showAbout = false"/>
@@ -123,10 +140,10 @@ function handleLoadPreset(preset: PresetPalette): void {
 			/>
 
 			<PaletteManager
-				v-model:use-dithering="useDithering"
 				v-model:min-color-count="minColorCount"
-				:palette="palette"
+				v-model:use-dithering="useDithering"
 				:has-image="Boolean(imageSrc)"
+				:palette="palette"
 				@load-preset="handleLoadPreset"
 				@extract-palette="autoExtractPalette"
 				@add-color="addColor"
@@ -137,39 +154,39 @@ function handleLoadPreset(preset: PresetPalette): void {
 		<section v-if="gridData.length" class="workspace">
 			<nav class="tabs">
 				<button
-					type="button"
 					:class="{ primary: activeTab === 'mosaic' }"
+					type="button"
 					@click="activeTab = 'mosaic'"
 				>
-					Normal Mosaic
+					{{ t('tab.mosaic') }}
 				</button>
 				<button
-					type="button"
 					:class="{ primary: activeTab === 'studs' }"
+					type="button"
 					@click="activeTab = 'studs'"
 				>
-					1×1 Tiles
+					{{ t('tab.studs') }}
 				</button>
 				<button
-					type="button"
 					:class="{ primary: activeTab === 'dots' }"
+					type="button"
 					@click="activeTab = 'dots'"
 				>
-					LEGO DOTS (Multi-Shape)
+					{{ t('tab.dots') }}
 				</button>
 				<button
+					:class="{ primary: activeTab === 'knitting' }"
 					type="button"
-					:class="{ primary: activeTab === 'cross-stitch' }"
 					@click="activeTab = 'cross-stitch'"
 				>
-					Cross-Stitch
+					{{ t('tab.crossStitch') }}
 				</button>
 				<button
+					:class="{ primary: activeTab === 'cross-stitch' }"
 					type="button"
-					:class="{ primary: activeTab === 'knitting' }"
 					@click="activeTab = 'knitting'"
 				>
-					Knitting Pattern
+					{{ t('tab.knitting') }}
 				</button>
 			</nav>
 
@@ -200,7 +217,7 @@ function handleLoadPreset(preset: PresetPalette): void {
 					:summary="colorSummary"
 				/>
 
-				<KnittingView v-else-if="activeTab === 'knitting'" :grid="gridData" />
+				<KnittingView v-else-if="activeTab === 'knitting'" :grid="gridData"/>
 			</div>
 		</section>
 	</main>

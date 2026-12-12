@@ -1,11 +1,5 @@
-import type {
-	KnittingConstruction,
-	KnittingRowInstruction,
-	KnittingTechnique,
-	MosaicGrid,
-	PaletteColor,
-	YarnRequirement,
-} from '../types/mosaic'
+import type {KnittingConstruction, KnittingRowInstruction, KnittingTechnique, MosaicGrid, PaletteColor, YarnRequirement,} from '../types/mosaic'
+import {t} from '../composables/useI18n'
 
 export interface KnittingSettings {
 	stsPer10Cm: number;
@@ -78,8 +72,8 @@ export function buildKnittingRows(
 
 	for(let rowNumber = 1; rowNumber <= totalRows; rowNumber++) {
 		const sourceRow = grid[totalRows - rowNumber]
-		const side: 'RS' | 'WS' =
-			construction === 'round' || rowNumber % 2 === 1 ? 'RS' : 'WS'
+		const isRs = construction === 'round' || rowNumber % 2 === 1
+		const side = t(isRs ? 'knitting.side.right' : 'knitting.side.wrong')
 		const direction: 'rtl' | 'ltr' = side === 'RS' ? 'rtl' : 'ltr'
 
 		const ordered = direction === 'rtl' ? [...sourceRow].reverse() : sourceRow
@@ -163,9 +157,9 @@ export function finishedSizeCm(
 	rowsPer10Cm: number
 ): {widthCm: string; heightCm: string} {
 	const rows = grid.length
-	const cols = grid[0]?.length ?? 0
+	const columns = grid[0]?.length ?? 0
 	return {
-		widthCm: ((cols / Math.max(1, stsPer10Cm)) * 10).toFixed(1),
+		widthCm: ((columns / Math.max(1, stsPer10Cm)) * 10).toFixed(1),
 		heightCm: ((rows / Math.max(1, rowsPer10Cm)) * 10).toFixed(1),
 	}
 }
@@ -180,15 +174,15 @@ export function renderKnittingChart(
 	cellWidth = 24
 ): void {
 	const rows = grid.length
-	const cols = grid[0]?.length ?? 0
-	if(!rows || !cols) return
+	const columns = grid[0]?.length ?? 0
+	if(!rows || !columns) return
 
 	const cellHeight = Math.max(12, Math.round(cellWidth * (stsPer10Cm / rowsPer10Cm)))
 	const leftRulerW = construction === 'flat' ? 20 : 0
 	const rightRulerW = 44
 	const rulerH = 24
 
-	canvas.width = leftRulerW + cols * cellWidth + rightRulerW
+	canvas.width = leftRulerW + columns * cellWidth + rightRulerW
 	canvas.height = rows * cellHeight + rulerH
 
 	const ctx = canvas.getContext('2d')
@@ -201,7 +195,7 @@ export function renderKnittingChart(
 	ctx.font = 'bold 11px monospace'
 
 	for(let y = 0; y < rows; y++) {
-		for(let x = 0; x < cols; x++) {
+		for(let x = 0; x < columns; x++) {
 			const cell = grid[y][x]
 			const px = leftRulerW + x * cellWidth
 			const py = y * cellHeight
@@ -224,19 +218,19 @@ export function renderKnittingChart(
 
 		ctx.fillStyle = '#374151'
 		if(isRs) {
-			ctx.fillText('←', leftRulerW + cols * cellWidth + 32, rowMidY)
+			ctx.fillText('←', leftRulerW + columns * cellWidth + 32, rowMidY)
 		} else {
 			ctx.fillText('→', leftRulerW / 2, rowMidY)
 		}
 		if(knitRow === 1 || knitRow % 5 === 0 || knitRow === rows) {
-			ctx.fillText(String(knitRow), leftRulerW + cols * cellWidth + 14, rowMidY)
+			ctx.fillText(String(knitRow), leftRulerW + columns * cellWidth + 14, rowMidY)
 		}
 	}
 
 	// Column numbers along the bottom edge, right-to-left
-	for(let x = 0; x < cols; x++) {
-		const knitCol = cols - x
-		if(knitCol === 1 || knitCol % 5 === 0 || knitCol === cols) {
+	for(let x = 0; x < columns; x++) {
+		const knitCol = columns - x
+		if(knitCol === 1 || knitCol % 5 === 0 || knitCol === columns) {
 			ctx.fillStyle = '#374151'
 			ctx.fillText(String(knitCol), leftRulerW + x * cellWidth + cellWidth / 2, rows * cellHeight + rulerH / 2)
 		}
@@ -252,12 +246,12 @@ export function findDuplicateStitchCandidates(
 	maxStitches = 12
 ): Set<number> {
 	const rows = grid.length
-	const cols = grid[0]?.length ?? 0
+	const columns = grid[0]?.length ?? 0
 	const counts = new Map<number, number>()
 	const hasAdjacentSame = new Set<number>()
 
 	for(let y = 0; y < rows; y++) {
-		for(let x = 0; x < cols; x++) {
+		for(let x = 0; x < columns; x++) {
 			const id = grid[y][x].id
 			counts.set(id, (counts.get(id) ?? 0) + 1)
 
@@ -265,7 +259,7 @@ export function findDuplicateStitchCandidates(
 				(y > 0 && grid[y - 1][x].id === id) ||
 				(y + 1 < rows && grid[y + 1][x].id === id) ||
 				(x > 0 && grid[y][x - 1].id === id) ||
-				(x + 1 < cols && grid[y][x + 1].id === id)
+				(x + 1 < columns && grid[y][x + 1].id === id)
 			) {
 				hasAdjacentSame.add(id)
 			}

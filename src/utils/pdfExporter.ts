@@ -7,6 +7,7 @@ import {renderStudsChart, renderStudsMaterials} from './pdf/modes/studs'
 import {renderDotsChart, renderDotsMaterials} from './pdf/modes/dots'
 import {renderCrossStitchChart, renderCrossStitchMaterials} from './pdf/modes/crossStitch'
 import {KNITTING_CHART_MARGINS, renderKnittingChart, renderKnittingSupportingPages, type KnittingPdfPayload,} from './pdf/modes/knitting'
+import {t} from '../composables/useI18n'
 
 export type {IsoPaperFormat} from './pdf/document'
 
@@ -36,14 +37,14 @@ export async function exportVectorPdf(options: VectorPdfOptions): Promise<void> 
 	} = options
 
 	const rows = grid.length
-	const cols = grid[0]?.length ?? 0
-	if(!rows || !cols) return
+	const columns = grid[0]?.length ?? 0
+	if(!rows || !columns) return
 
 	const margin = 15
 	const headerBandMm = 12
 	const createdDate = formatCreationDate()
-	const patternIsLandscape = cols > rows * 1.15
-	const chosenIso = pickBestIsoFormat(cols, rows, patternIsLandscape, mode, margin, headerBandMm)
+	const patternIsLandscape = columns > rows * 1.15
+	const chosenIso = pickBestIsoFormat(columns, rows, patternIsLandscape, mode, margin, headerBandMm)
 
 	const doc = new jsPDF({
 		orientation: patternIsLandscape ? 'landscape' : 'portrait',
@@ -65,9 +66,10 @@ export async function exportVectorPdf(options: VectorPdfOptions): Promise<void> 
 	const contentTop = margin + (patternIsLandscape ? 0 : headerBandMm)
 	const contentWidth = pageWidth - contentLeft - margin
 
+	const orientationLabel = t(patternIsLandscape ? 'pdf.landscape' : 'pdf.portrait')
 	const patternMeta = [
 		subtitle,
-		`Paper: ${chosenIso.label} (${patternIsLandscape ? 'Landscape' : 'Portrait'})`,
+		t('pdf.paper', {label: chosenIso.label, orientation: orientationLabel}),
 	]
 		.filter(Boolean)
 		.join('  •  ')
@@ -82,11 +84,11 @@ export async function exportVectorPdf(options: VectorPdfOptions): Promise<void> 
 	const gridTop = contentTop + 8
 	const maxGridHeight = pageHeight - gridTop - margin - extraMargins.bottomMm
 	const cellMm = Math.min(
-		(contentWidth - extraMargins.leftMm - extraMargins.rightMm) / cols,
+		(contentWidth - extraMargins.leftMm - extraMargins.rightMm) / columns,
 		maxGridHeight / rows,
 		8
 	)
-	const gridWidthMm = cols * cellMm
+	const gridWidthMm = columns * cellMm
 	const startX =
 		contentLeft +
 		extraMargins.leftMm +
@@ -128,5 +130,5 @@ export async function exportVectorPdf(options: VectorPdfOptions): Promise<void> 
 		drawShortEdgeHeader(doc, page, totalPages, pageHeaders[page - 1], margin, textFont)
 	}
 
-	doc.save(`pattern-${mode}-${cols}x${rows}-${chosenIso.format.toUpperCase()}.pdf`)
+	doc.save(`pattern-${mode}-${columns}x${rows}-${chosenIso.format.toUpperCase()}.pdf`)
 }

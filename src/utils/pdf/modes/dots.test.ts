@@ -10,8 +10,8 @@ describe('dots PDF mode', () => {
 		const {doc, calls} = createModeSpy()
 		const grid: MosaicGrid = [[azure, azure]]
 		const placements: DotsTilePlacement[] = [
-			{x: 0, y: 0, size: 1, shape: '1x1-quarter-br', color: azure},
-			{x: 1, y: 0, size: 1, shape: '1x1-quarter-tl', color: azure},
+			{x: 0, y: 0, size: 1, shape: '1x1-quarter-bottom-right', color: azure},
+			{x: 1, y: 0, size: 1, shape: '1x1-quarter-top-left', color: azure},
 		]
 
 		renderDotsChart(doc, grid, placements, 15, 20, 5)

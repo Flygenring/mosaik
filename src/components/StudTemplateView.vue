@@ -4,6 +4,9 @@ import type {ColorRequirement, MosaicGrid, StudShape} from '../types/mosaic'
 import {exportCanvasWithLegend, renderStudTemplate} from '../utils/canvasRenderers'
 import {usePdfExport} from '../composables/usePdfExport'
 
+import {useI18n} from '../composables/useI18n'
+const {t} = useI18n()
+
 const props = defineProps<{
 	grid: MosaicGrid;
 	summary: ColorRequirement[];
@@ -18,7 +21,7 @@ const totalStuds = computed(() =>
 )
 
 const shapeLabel = computed(() =>
-	studShape.value === 'square' ? '1×1 Square Tiles' : '1×1 Round Tiles'
+	t(studShape.value === 'square' ? 'studs.summarySquare' : 'studs.summaryRound')
 )
 
 function draw() {
@@ -32,19 +35,22 @@ function downloadPng() {
 	exportCanvasWithLegend(
 		canvasRef.value,
 		`tile-mosaic-${studShape.value}.png`,
-		`${studShape.value === 'square' ? '1×1 Square' : '1×1 Round'} Tile Template`,
+		t(studShape.value === 'square' ? 'studs.exportTitleSquare' : 'studs.exportTitleRound'),
 		props.summary,
 		'studs'
 	)
 }
 
 function downloadPdf() {
-	const cols = props.grid[0]?.length ?? 0
-	const rows = props.grid.length
 	triggerPdfExport({
 		mode: 'studs',
-		title: `${studShape.value === 'square' ? '1×1 Square' : '1×1 Round'} Tile Template`,
-		subtitle: `Grid: ${cols} × ${rows} tiles (${studShape.value})`,
+		title: t(studShape.value === 'square' ? 'studs.exportTitleSquare' : 'studs.exportTitleRound'),
+		subtitle: t('studs.gridMetadata', {
+			columns: props.grid[0]?.length ?? 0,
+			rows: props.grid.length,
+			total: totalStuds.value,
+			shape: shapeLabel.value
+		}),
 		grid: props.grid,
 		summary: props.summary,
 		studShape: studShape.value,
@@ -60,39 +66,46 @@ onMounted(draw)
 		<div class="toolbar">
 			<div class="stud-controls">
 				<label>
-					<strong>Tile shape:</strong>
+					<strong>{{ t('studs.shapeLabel') }}</strong>
 					<select v-model="studShape">
-						<option value="round">Round</option>
-						<option value="square">Square</option>
+						<option value="round">{{ t('studs.round') }}</option>
+						<option value="square">{{ t('studs.square') }}</option>
 					</select>
 				</label>
 				<span class="meta">
-          Grid: {{ grid[0]?.length ?? 0 }} × {{ grid.length }} ({{ totalStuds }} {{ shapeLabel }})
-        </span>
+          			{{
+						t('studs.gridMetadata', {
+							columns: grid[0]?.length ?? 0,
+							rows: grid.length,
+							total: totalStuds,
+							shape: shapeLabel,
+						})
+					}}
+		        </span>
 			</div>
 
 			<div class="btn-group">
-				<button type="button" @click="downloadPng">Export PNG</button>
+				<button type="button" @click="downloadPng">{{ t('export.pngLegend') }}</button>
 				<button :disabled="isExportingPdf" class="primary" type="button" @click="downloadPdf">
-					{{ isExportingPdf ? 'Generating PDF...' : 'Export Vector PDF' }}
+					{{ isExportingPdf ? t('export.pdfGenerating') : t('export.pdf') }}
 				</button>
 			</div>
 		</div>
 
 		<canvas ref="canvasRef"></canvas>
 
-		<h4>Parts Summary ({{ shapeLabel }})</h4>
+		<h4>{{ t('studs.partsHeading', {shape: shapeLabel}) }}</h4>
 		<table>
 			<thead>
 			<tr>
-				<th>Colour</th>
-				<th>Required Quantity</th>
+				<th>{{ t('studs.columnColour') }}</th>
+				<th>{{ t('studs.columnQuantity') }}</th>
 			</tr>
 			</thead>
 			<tbody>
 			<tr v-for="item in summary" :key="item.id">
 				<td>
-					<span class="color-swatch-box" :style="{ backgroundColor: item.hex }"></span>
+					<span :style="{ backgroundColor: item.hex }" class="color-swatch-box"></span>
 					<strong v-if="item.code">[{{ item.code }}]</strong> {{ item.name }}
 				</td>
 				<td>{{ item.count }}</td>

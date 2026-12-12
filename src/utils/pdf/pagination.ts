@@ -1,4 +1,5 @@
 import type {jsPDF} from 'jspdf'
+import {t} from '../../composables/useI18n'
 
 export const A4_PORTRAIT_W = 210
 export const A4_PORTRAIT_H = 297
@@ -51,7 +52,7 @@ export function renderPaginatedTable<T>(
 	const tableHeaderHeightMm = 7
 	const sectionHeadingHeightMm = 8
 	const listWidth = A4_PORTRAIT_W - margin * 2
-	const materialsTitle = `${title} — Materials`
+	const materialsTitle = t('pdf.materialsTitle', {title})
 
 	const drawHeaderBar = (y: number): number => {
 		doc.setFillColor(243, 244, 246)

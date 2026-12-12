@@ -1,6 +1,7 @@
 import type {jsPDF} from 'jspdf'
 import type {KnittingConstruction, KnittingRowInstruction, MosaicGrid, YarnRequirement,} from '../../../types/mosaic'
 import {A4_PORTRAIT_H, A4_PORTRAIT_W, computeItemsPerPage, hexToRgbTuple, renderPaginatedTable, type PortraitSectionContext,} from '../pagination'
+import {t} from '../../../composables/useI18n'
 
 export interface KnittingPdfPayload {
 	stsPer10Cm: number;
@@ -28,14 +29,14 @@ export function renderKnittingChart(
 	textFont: string
 ): void {
 	const rows = grid.length
-	const cols = grid[0].length
+	const columns = grid[0].length
 	const cellHeightMm = cellWidthMm * (knitting.stsPer10Cm / knitting.rowsPer10Cm)
 
 	doc.setFont(textFont, 'normal')
 	doc.setFontSize(Math.max(4, Math.min(9.5, cellHeightMm * 1.9)))
 
 	for(let y = 0; y < rows; y++) {
-		for(let x = 0; x < cols; x++) {
+		for(let x = 0; x < columns; x++) {
 			const cell = grid[y][x]
 			const [r, g, b] = hexToRgbTuple(cell.hex)
 			const px = startX + x * cellWidthMm
@@ -60,13 +61,13 @@ export function renderKnittingChart(
 		}
 	}
 
-	const gridWidthMm = cols * cellWidthMm
+	const gridWidthMm = columns * cellWidthMm
 	const gridHeightMm = rows * cellHeightMm
 
 	doc.setDrawColor(17, 24, 39)
 	doc.setLineWidth(0.35)
-	for(let knitCol = 10; knitCol < cols; knitCol += 10) {
-		const lineX = startX + (cols - knitCol) * cellWidthMm
+	for(let knitCol = 10; knitCol < columns; knitCol += 10) {
+		const lineX = startX + (columns - knitCol) * cellWidthMm
 		doc.line(lineX, startY, lineX, startY + gridHeightMm)
 	}
 	for(let knitRow = 10; knitRow < rows; knitRow += 10) {
@@ -94,9 +95,9 @@ export function renderKnittingChart(
 		}
 	}
 
-	for(let x = 0; x < cols; x++) {
-		const knitCol = cols - x
-		if(knitCol === 1 || knitCol % 10 === 0 || knitCol === cols) {
+	for(let x = 0; x < columns; x++) {
+		const knitCol = columns - x
+		if(knitCol === 1 || knitCol % 10 === 0 || knitCol === columns) {
 			doc.text(
 				String(knitCol),
 				startX + x * cellWidthMm + cellWidthMm / 2,
@@ -130,13 +131,13 @@ function renderKnittingInstructionsPages(
 	doc.setFontSize(9)
 
 	const blocks = rows.map((row) => {
-		const floatNote = row.maxFloat > 5 ? ` [max float ${row.maxFloat} sts]` : ''
-		const text = `Row ${row.rowNumber} (${row.side}): ${row.summary}${floatNote}`
+		const floatNote = row.maxFloat > 5 ? t('knitting.rowFloat', {maximum: row.maxFloat}) : ''
+		const text = t('knitting.rowLine', {row: row.rowNumber, side: row.side, summary: row.summary}) + floatNote
 		return doc.splitTextToSize(text, listWidth) as string[]
 	})
 
 	const totalLines = blocks.reduce((sum, lines) => sum + lines.length, 0)
-	const startY = addPortraitPage(`${title} — Row-by-row instructions`)
+	const startY = addPortraitPage(t('knitting.pdfRowsTitle', {title}))
 	const firstPageLines = Math.max(
 		1,
 		Math.floor((A4_PORTRAIT_H - margin - (startY + headingHeightMm)) / lineHeightMm)
@@ -145,7 +146,7 @@ function renderKnittingInstructionsPages(
 
 	doc.setFontSize(12)
 	doc.setTextColor(17, 24, 39)
-	doc.text('Row-by-row instructions (from cast-on)', margin, startY + 4)
+	doc.text(t('knitting.rowsHeading'), margin, startY + 4)
 
 	let cursorY = startY + headingHeightMm
 	let linesOnPage = 0
@@ -155,7 +156,7 @@ function renderKnittingInstructionsPages(
 
 	for(const lines of blocks) {
 		if(linesOnPage > 0 && linesOnPage + lines.length > targetLinesPerPage) {
-			cursorY = addPortraitPage(`${title} — Row-by-row instructions`)
+			cursorY = addPortraitPage(t('knitting.pdfRowsTitle', {title}))
 			linesOnPage = 0
 			doc.setFont(textFont, 'normal')
 			doc.setFontSize(9)
@@ -179,13 +180,13 @@ function renderKnittingYarnTable(
 	const dupIds = new Set(duplicateStitchIds)
 
 	renderPaginatedTable(ctx, {
-		sectionTitle: 'Yarn key & estimates',
+		sectionTitle: t('knitting.yarnHeading'),
 		columns: [
-			{label: 'Code', offsetX: 2},
-			{label: 'Shade', offsetX: 22},
-			{label: 'Stitches', offsetX: 112},
-			{label: 'Est. yarn', offsetX: 136},
-			{label: 'Balls', offsetX: 162},
+			{label: t('knitting.columnCode'), offsetX: 2},
+			{label: t('knitting.columnShade'), offsetX: 22},
+			{label: t('knitting.columnStitches'), offsetX: 112},
+			{label: t('knitting.columnYarn'), offsetX: 136},
+			{label: t('knitting.columnBalls'), offsetX: 162},
 		],
 		items: yarnRows,
 		renderRow: (item, cursorY) => {
@@ -203,7 +204,7 @@ function renderKnittingYarnTable(
 				? `[${item.colour.code}] ${item.colour.name}`
 				: item.colour.name
 			const label = dupIds.has(item.colour.id)
-				? `${baseLabel} (duplicate stitch)`
+				? `${baseLabel} ${t('knitting.duplicateStitchPdf')}`
 				: baseLabel
 			doc.text(label, margin + 22, cursorY + 5)
 			doc.text(String(item.stitches), margin + 112, cursorY + 5)

@@ -1,6 +1,9 @@
 <script setup lang="ts">
 import sampleUrl from '../assets/nyan-cat.jpg'
 
+import {useI18n} from '../composables/useI18n.ts'
+const {t} = useI18n()
+
 const gridWidth = defineModel<number>('gridWidth', {required: true})
 
 const emit = defineEmits<{
@@ -24,24 +27,24 @@ async function loadSampleImage() {
 
 <template>
 	<section class="card">
-		<h3>Image & Grid Settings</h3>
+		<h3>{{ t('controls.title') }}</h3>
 		<div class="control-row">
 			<label>
-				<strong>Upload Image:</strong>
-				<input type="file" accept="image/*" @change="onFileChange"/>
+				<strong>{{ t('controls.upload') }}</strong>
+				<input accept="image/*" type="file" @change="onFileChange"/>
 			</label>
 
 			<button type="button" @click="loadSampleImage">
-				Try sample image
+				{{ t('controls.sample') }}
 			</button>
 
 			<label>
-				<strong>Width ({{ gridWidth }} units):</strong>
+				<strong>{{ t('controls.width', {width: gridWidth}) }}</strong>
 				<input
 					v-model.number="gridWidth"
-					type="range"
-					min="16"
 					max="80"
+					min="16"
+					type="range"
 					@change="emit('update-settings')"
 				/>
 			</label>

@@ -1,6 +1,7 @@
 import type {jsPDF} from 'jspdf'
 import type {DotsPartRequirement, DotsTilePlacement, MosaicGrid} from '../../../types/mosaic'
 import {hexToRgbTuple, renderPaginatedTable, type PortraitSectionContext,} from '../pagination'
+import {t} from '../../../composables/useI18n'
 
 export function renderDotsChart(
 	doc: jsPDF,
@@ -11,14 +12,14 @@ export function renderDotsChart(
 	cellMm: number
 ): void {
 	const rows = grid.length
-	const cols = grid[0].length
+	const columns = grid[0].length
 
 	doc.setFillColor(24, 26, 31)
-	doc.rect(startX, startY, cols * cellMm, rows * cellMm, 'F')
+	doc.rect(startX, startY, columns * cellMm, rows * cellMm, 'F')
 
 	doc.setFillColor(42, 46, 54)
 	for(let y = 0; y < rows; y++) {
-		for(let x = 0; x < cols; x++) {
+		for(let x = 0; x < columns; x++) {
 			doc.circle(startX + (x + 0.5) * cellMm, startY + (y + 0.5) * cellMm, cellMm * 0.22, 'F')
 		}
 	}
@@ -65,25 +66,25 @@ function drawQuarterCircle(
 	const r = cellMm - pad * 2
 	const k = 0.5522847498 * r
 
-	if(shape === '1x1-quarter-br') {
+	if(shape === '1x1-quarter-bottom-right') {
 		const lines = [
 			[0, -r],
 			[-k, 0, -r, r - k, -r, r],
 		]
 		doc.lines(lines, px + cellMm - pad, py + cellMm - pad, [1, 1], 'FD', true)
-	} else if(shape === '1x1-quarter-bl') {
+	} else if(shape === '1x1-quarter-bottom-left') {
 		const lines = [
 			[r, 0],
 			[0, -k, -(r - k), -r, -r, -r],
 		]
 		doc.lines(lines, px + pad, py + cellMm - pad, [1, 1], 'FD', true)
-	} else if(shape === '1x1-quarter-tr') {
+	} else if(shape === '1x1-quarter-top-right') {
 		const lines = [
 			[-r, 0],
 			[0, k, r - k, r, r, r],
 		]
 		doc.lines(lines, px + cellMm - pad, py + pad, [1, 1], 'FD', true)
-	} else if(shape === '1x1-quarter-tl') {
+	} else if(shape === '1x1-quarter-top-left') {
 		const lines = [
 			[0, r],
 			[k, 0, r, -(r - k), r, -r],
@@ -99,11 +100,11 @@ export function renderDotsMaterials(
 	const {doc, margin, textFont} = ctx
 
 	renderPaginatedTable(ctx, {
-		sectionTitle: 'LEGO DOTS Parts List (By colour & shape)',
+		sectionTitle: t('dots.pdfListTitle'),
 		columns: [
-			{label: 'Colour code & name', offsetX: 10},
-			{label: 'Tile shape', offsetX: 95},
-			{label: 'Quantity', offsetX: 155},
+			{label: t('dots.columnColour'), offsetX: 10},
+			{label: t('dots.columnShape'), offsetX: 95},
+			{label: t('dots.columnQuantity'), offsetX: 155},
 		],
 		items: dotsParts,
 		renderRow: (item, cursorY) => {

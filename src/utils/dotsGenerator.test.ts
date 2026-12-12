@@ -11,14 +11,14 @@ function shapes(overrides: Partial<DotsEnabledShapes>): DotsEnabledShapes {
 
 function assertExactCoverage(grid: MosaicGrid, placements: ReturnType<typeof generateDotsLayout>, matchInputColors = true) {
 	const rows = grid.length
-	const cols = grid[0].length
-	const covered = Array.from({length: rows}, () => Array(cols).fill(0))
+	const columns = grid[0].length
+	const covered = Array.from({length: rows}, () => Array(columns).fill(0))
 
 	for(const tile of placements) {
 		for(let dy = 0; dy < tile.size; dy++) {
 			for(let dx = 0; dx < tile.size; dx++) {
 				expect(tile.y + dy).toBeLessThan(rows)
-				expect(tile.x + dx).toBeLessThan(cols)
+				expect(tile.x + dx).toBeLessThan(columns)
 				if(matchInputColors) {
 					expect(grid[tile.y + dy][tile.x + dx].id).toBe(tile.color.id)
 				}
@@ -59,7 +59,7 @@ describe('dotsGenerator', () => {
 		assertExactCoverage(grid, layout)
 
 		const aTiles = layout.filter((t) => t.color.id === A.id)
-		expect(aTiles.find((t) => t.x === 1 && t.y === 1)?.shape).toBe('1x1-quarter-br')
+		expect(aTiles.find((t) => t.x === 1 && t.y === 1)?.shape).toBe('1x1-quarter-bottom-right')
 		expect(aTiles.find((t) => t.x === 3 && t.y === 3)?.shape).toBe('1x1-round')
 	})
 
@@ -203,10 +203,10 @@ describe('dotsGenerator', () => {
 		const shapeAt = (x: number, y: number) =>
 			layout.find((t) => t.x === x && t.y === y)?.shape
 
-		expect(shapeAt(1, 1)).toBe('1x1-quarter-br')
-		expect(shapeAt(3, 1)).toBe('1x1-quarter-bl')
-		expect(shapeAt(1, 3)).toBe('1x1-quarter-tr')
-		expect(shapeAt(3, 3)).toBe('1x1-quarter-tl')
+		expect(shapeAt(1, 1)).toBe('1x1-quarter-bottom-right')
+		expect(shapeAt(3, 1)).toBe('1x1-quarter-bottom-left')
+		expect(shapeAt(1, 3)).toBe('1x1-quarter-top-right')
+		expect(shapeAt(3, 3)).toBe('1x1-quarter-top-left')
 		expect(shapeAt(2, 2)).toBe('1x1-square')
 	})
 

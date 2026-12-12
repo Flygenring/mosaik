@@ -11,6 +11,7 @@ export default defineConfig({
 				url: 'http://localhost/',
 			},
 		},
+		setupFiles: ['./src/test/setup.ts'],
 		pool: 'threads',
 		isolate: false,
 		globals: false,

@@ -83,21 +83,21 @@ export function useMosaicProcessor() {
 		if(!img || palette.value.length === 0) return
 
 		const aspectRatio = img.height / img.width
-		const cols = Number(gridWidth.value)
-		const rows = Math.max(1, Math.round(cols * aspectRatio))
+		const columns = Number(gridWidth.value)
+		const rows = Math.max(1, Math.round(columns * aspectRatio))
 
 		const offCanvas = document.createElement('canvas')
-		offCanvas.width = cols
+		offCanvas.width = columns
 		offCanvas.height = rows
 		const ctx = offCanvas.getContext('2d')
 		if(!ctx) return
 
-		ctx.drawImage(img, 0, 0, cols, rows)
-		const imgData = ctx.getImageData(0, 0, cols, rows).data
+		ctx.drawImage(img, 0, 0, columns, rows)
+		const imgData = ctx.getImageData(0, 0, columns, rows).data
 
 		// Copy pixels into a mutable float buffer so Floyd-Steinberg error diffusion can modify neighbours
-		const buffer = new Float32Array(cols * rows * 3)
-		for(let i = 0; i < cols * rows; i++) {
+		const buffer = new Float32Array(columns * rows * 3)
+		for(let i = 0; i < columns * rows; i++) {
 			buffer[i * 3] = imgData[i * 4]
 			buffer[i * 3 + 1] = imgData[i * 4 + 1]
 			buffer[i * 3 + 2] = imgData[i * 4 + 2]
@@ -107,8 +107,8 @@ export function useMosaicProcessor() {
 
 		for(let y = 0; y < rows; y++) {
 			const row: PaletteColor[] = []
-			for(let x = 0; x < cols; x++) {
-				const idx = (y * cols + x) * 3
+			for(let x = 0; x < columns; x++) {
+				const idx = (y * columns + x) * 3
 				const oldR = clampByte(buffer[idx])
 				const oldG = clampByte(buffer[idx + 1])
 				const oldB = clampByte(buffer[idx + 2])
@@ -122,10 +122,10 @@ export function useMosaicProcessor() {
 					const errG = oldG - matchedRgb.g
 					const errB = oldB - matchedRgb.b
 
-					distributeError(buffer, cols, rows, x + 1, y, errR, errG, errB, 7 / 16)
-					distributeError(buffer, cols, rows, x - 1, y + 1, errR, errG, errB, 3 / 16)
-					distributeError(buffer, cols, rows, x, y + 1, errR, errG, errB, 5 / 16)
-					distributeError(buffer, cols, rows, x + 1, y + 1, errR, errG, errB, 1 / 16)
+					distributeError(buffer, columns, rows, x + 1, y, errR, errG, errB, 7 / 16)
+					distributeError(buffer, columns, rows, x - 1, y + 1, errR, errG, errB, 3 / 16)
+					distributeError(buffer, columns, rows, x, y + 1, errR, errG, errB, 5 / 16)
+					distributeError(buffer, columns, rows, x + 1, y + 1, errR, errG, errB, 1 / 16)
 				}
 			}
 			newGrid.push(row)
@@ -136,7 +136,7 @@ export function useMosaicProcessor() {
 
 	function distributeError(
 		buffer: Float32Array,
-		cols: number,
+		columns: number,
 		rows: number,
 		x: number,
 		y: number,
@@ -145,8 +145,8 @@ export function useMosaicProcessor() {
 		errB: number,
 		weight: number
 	): void {
-		if(x < 0 || x >= cols || y < 0 || y >= rows) return
-		const idx = (y * cols + x) * 3
+		if(x < 0 || x >= columns || y < 0 || y >= rows) return
+		const idx = (y * columns + x) * 3
 		buffer[idx] += errR * weight
 		buffer[idx + 1] += errG * weight
 		buffer[idx + 2] += errB * weight

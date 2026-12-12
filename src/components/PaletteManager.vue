@@ -3,6 +3,9 @@ import {computed, reactive, ref} from 'vue'
 import type {PaletteColor, PresetPalette} from '../types/mosaic'
 import {PRESET_PALETTES} from '../data/presetPalettes'
 
+import {useI18n} from '../composables/useI18n'
+const {t} = useI18n()
+
 const useDithering = defineModel<boolean>('useDithering', {required: true})
 const minColorCount = defineModel<number>('minColorCount', {required: true})
 
@@ -25,15 +28,19 @@ const extractCount = ref<number>(8)
 const groupedPresets = computed(() => {
 	const groups = new Map<string, PresetPalette[]>()
 	for(const preset of PRESET_PALETTES) {
-		const list = groups.get(preset.category) ?? []
+		const category = t(preset.categoryKey)
+		const list = groups.get(category) ?? []
 		list.push(preset)
-		groups.set(preset.category, list)
+		groups.set(category, list)
 	}
 	return Array.from(groups.entries())
 })
 
 const selectedPresetDescription = computed(
-	() => PRESET_PALETTES.find((p) => p.id === selectedPresetId.value)?.description ?? ''
+	() => {
+		const preset = PRESET_PALETTES.find((p) => p.id === selectedPresetId.value)
+		return preset ? t(preset.descriptionKey) : ''
+	}
 )
 
 const form = reactive({
@@ -58,47 +65,47 @@ function submitColor() {
 
 <template>
 	<section class="card">
-		<h3>Colour Palette & Presets</h3>
+		<h3>{{ t('palette.title') }}</h3>
 
 		<!-- Preset & Auto-Extract Toolbar -->
 		<div class="preset-bar">
 			<div class="tool-group">
-				<label><strong>Preset Palette:</strong></label>
+				<label><strong>{{ t('palette.preset') }}</strong></label>
 				<select v-model="selectedPresetId">
 					<optgroup v-for="[category, presets] in groupedPresets" :key="category" :label="category">
 						<option v-for="p in presets" :key="p.id" :value="p.id">
-							{{ p.label }}
+							{{ t(p.labelKey) }}
 						</option>
 					</optgroup>
 				</select>
-				<button type="button" @click="handlePresetApply">Load Preset</button>
+				<button type="button" @click="handlePresetApply">{{ t('palette.loadPreset') }}</button>
 			</div>
 
 			<div class="tool-group">
-				<label><strong>Number of colours to extract from image:</strong></label>
-				<input type="number" v-model.number="extractCount" min="2" max="24" class="num-input"/>
+				<label><strong>{{ t('palette.extractLabel') }}</strong></label>
+				<input v-model.number="extractCount" class="num-input" max="24" min="2" type="number"/>
 				<button
-					type="button"
-					class="primary"
 					:disabled="!hasImage"
+					class="primary"
+					type="button"
 					@click="emit('extract-palette', extractCount)"
 				>
-					Extract colours
+					{{ t('palette.extractBtn') }}
 				</button>
 
 				<label class="checkbox-label">
 					<input
-						type="checkbox"
 						v-model="useDithering"
+						type="checkbox"
 						@change="emit('update-settings')"
 					/>
-					<span>Use Floyd-Steinberg Dithering for smoother gradients</span>
+					<span>{{ t('palette.dithering') }}</span>
 				</label>
 
 				<label>
-					<strong>Drop colours used fewer than:</strong>
-					<input v-model.number="minColorCount" type="number" min="1" max="50" class="num-input"/>
-					<span>{{ minColorCount === 1 ? 'time (off)' : 'times' }}</span>
+					<strong>{{ t('palette.pruneLabel') }}</strong>
+					<input v-model.number="minColorCount" class="num-input" max="50" min="1" type="number"/>
+					<span>{{ minColorCount === 1 ? t('palette.pruneOff') : t('palette.pruneTimes') }}</span>
 				</label>
 			</div>
 		</div>
@@ -110,11 +117,12 @@ function submitColor() {
 		<!-- Active Swatches -->
 		<div class="swatch-grid">
 			<div v-for="c in palette" :key="c.id" class="swatch-chip">
-				<span class="color-swatch-box" :style="{ backgroundColor: c.hex }"></span>
+				<span :style="{ backgroundColor: c.hex }" class="color-swatch-box"></span>
 				<span>
-          <strong v-if="c.code">[{{ c.code }}]</strong> {{ c.name }} ({{ c.symbol }})
-        </span>
-				<button type="button" class="remove-btn" @click="emit('remove-color', c.id)" title="Remove">
+					<strong v-if="c.code">[{{ c.code }}]</strong> {{ c.name }} ({{ c.symbol }})
+				</span>
+				<button :title="t('palette.removeTitle')" class="remove-btn" type="button"
+						@click="emit('remove-color', c.id)">
 					×
 				</button>
 			</div>
@@ -122,11 +130,12 @@ function submitColor() {
 
 		<!-- Add custom colour -->
 		<form class="add-form" @submit.prevent="submitColor">
-			<input v-model="form.code" placeholder="Code (e.g. DMC 310)" class="code-input"/>
-			<input v-model="form.name" placeholder="Colour name" required/>
-			<input v-model="form.hex" title="Choose colour" type="color"/>
-			<input v-model="form.symbol" maxlength="1" placeholder="Sym" class="symbol-input"/>
-			<button type="submit">Add custom colour</button>
+			<input v-model="form.code" :placeholder="t('palette.codePlaceholder')" class="code-input" type="text"/>
+			<input v-model="form.name" :placeholder="t('palette.namePlaceholder')" required type="text"/>
+			<input v-model="form.hex" :title="t('palette.hexTitle')" type="color"/>
+			<input v-model="form.symbol" :placeholder="t('palette.symbolPlaceholder')" class="symbol-input" maxlength="1"
+			       type="text"/>
+			<button type="submit">{{ t('palette.addColour') }}</button>
 		</form>
 	</section>
 </template>

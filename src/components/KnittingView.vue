@@ -1,16 +1,11 @@
 <script setup lang="ts">
 import {computed, onMounted, ref, watch} from 'vue'
 import type {KnittingConstruction, KnittingTechnique, MosaicGrid} from '../types/mosaic'
-import {
-	YARN_WEIGHT_PRESETS,
-	buildKnittingRows,
-	buildYarnCodes,
-	estimateYarnRequirements,
-	findDuplicateStitchCandidates,
-	finishedSizeCm,
-	renderKnittingChart,
-} from '../utils/knittingGenerator'
+import {YARN_WEIGHT_PRESETS, buildKnittingRows, buildYarnCodes, estimateYarnRequirements, findDuplicateStitchCandidates, finishedSizeCm, renderKnittingChart,} from '../utils/knittingGenerator'
 import {usePdfExport} from '../composables/usePdfExport'
+
+import {useI18n} from '../composables/useI18n'
+const {t} = useI18n()
 
 const props = defineProps<{
 	grid: MosaicGrid;
@@ -84,8 +79,15 @@ function downloadPng() {
 function downloadPdf() {
 	triggerPdfExport({
 		mode: 'knitting',
-		title: 'Knitting Colourwork Pattern',
-		subtitle: `${props.grid[0]?.length ?? 0} sts × ${props.grid.length} rows | ${dimensions.value.widthCm} × ${dimensions.value.heightCm} cm | ${technique.value}, ${construction.value}`,
+		title: t('knitting.pdfTitle'),
+		subtitle: t('knitting.pdfSubtitle', {
+			columns: props.grid[0]?.length ?? 0,
+			rows: props.grid.length,
+			w: dimensions.value.widthCm,
+			h: dimensions.value.heightCm,
+			technique: t(`knitting.technique.${technique.value}`),
+			construction: t(`knitting.worked.${construction.value}`),
+		}),
 		grid: props.grid,
 		summary: [],
 		knitting: {
@@ -109,79 +111,77 @@ onMounted(draw)
 		<div class="toolbar">
 			<div class="knit-controls">
 				<label>
-					Sts / 10 cm:
-					<input v-model.number="stsPer10Cm" type="number" min="6" max="50" class="num"/>
+					{{ t('knitting.stitches') }}
+					<input v-model.number="stsPer10Cm" class="num" max="50" min="6" type="number"/>
 				</label>
 				<label>
-					Rows / 10 cm:
-					<input v-model.number="rowsPer10Cm" type="number" min="6" max="60" class="num"/>
+					{{ t('knitting.rows') }}
+					<input v-model.number="rowsPer10Cm" class="num" max="60" min="6" type="number"/>
 				</label>
 				<label>
-					Ball (m):
-					<input v-model.number="ballMetres" type="number" min="20" max="1000" class="num"/>
+					{{ t('knitting.ball') }}
+					<input v-model.number="ballMetres" class="num" max="1000" min="20" type="number"/>
 				</label>
 				<label>
-					Technique:
+					{{ t('knitting.technique') }}
 					<select v-model="technique">
-						<option value="stranded">Stranded</option>
-						<option value="intarsia">Intarsia</option>
+						<option value="stranded">{{ t('knitting.technique.stranded') }}</option>
+						<option value="intarsia">{{ t('knitting.technique.intarsia') }}</option>
 					</select>
 				</label>
 				<label>
-					Worked:
+					{{ t('knitting.worked') }}
 					<select v-model="construction">
-						<option value="flat">Flat (RS/WS)</option>
-						<option value="round">In the round</option>
+						<option value="flat">{{ t('knitting.worked.flat') }}</option>
+						<option value="round">{{ t('knitting.worked.round') }}</option>
 					</select>
 				</label>
 				<label>
-					Yarn weight:
+					{{ t('knitting.weight') }}
 					<select v-model="selectedWeightId" @change="applyYarnWeight">
 						<option v-for="preset in YARN_WEIGHT_PRESETS" :key="preset.id" :value="preset.id">
-							{{ preset.label }}
+							{{ t(`knitting.weight.${preset.id}`) }}
 						</option>
 					</select>
 				</label>
 			</div>
 
 			<div class="btn-group">
-				<button type="button" @click="downloadPng">Export PNG</button>
-				<button type="button" class="primary" :disabled="isExportingPdf" @click="downloadPdf">
-					{{ isExportingPdf ? 'Generating PDF...' : 'Export Vector PDF' }}
+				<button type="button" @click="downloadPng">{{ t('export.png') }}</button>
+				<button :disabled="isExportingPdf" class="primary" type="button" @click="downloadPdf">
+					{{ isExportingPdf ? t('export.pdfGenerating') : t('export.pdf') }}
 				</button>
 			</div>
 		</div>
 
 		<p class="meta">
-			Cast on <strong>{{ grid[0]?.length ?? 0 }}</strong> stitches. Finished size at gauge:
-			<strong>{{ dimensions.widthCm }} × {{ dimensions.heightCm }} cm</strong>.
+			{{ t('knitting.castOn', {columns: grid[0]?.length ?? 0, w: dimensions.widthCm, h: dimensions.heightCm,}) }}
 			<span v-if="longFloatRows > 0">
-        {{ longFloatRows }} row(s) have floats over 5 stitches—trap floats or switch to intarsia.
-      </span>
+				{{ t('knitting.floatWarning', {count: longFloatRows}) }}
+			</span>
 		</p>
 
 		<canvas ref="canvasRef"></canvas>
 
-		<h4>Yarn key & estimates</h4>
+		<h4>{{ t('knitting.yarnHeading') }}</h4>
 		<table>
 			<thead>
 			<tr>
-				<th>Code</th>
-				<th>Shade</th>
-				<th>Stitches</th>
-				<th>Est. yarn</th>
-				<th>Balls</th>
+				<th>{{ t('knitting.columnCode') }}</th>
+				<th>{{ t('knitting.columnShade') }}</th>
+				<th>{{ t('knitting.columnStitches') }}</th>
+				<th>{{ t('knitting.columnYarn') }}</th>
+				<th>{{ t('knitting.columnBalls') }}</th>
 			</tr>
 			</thead>
 			<tbody>
 			<tr v-for="item in yarnList" :key="item.colour.id">
 				<td><strong>{{ item.code }}</strong></td>
 				<td>
-					<span class="color-swatch-box" :style="{ backgroundColor: item.colour.hex }"></span>
+					<span :style="{ backgroundColor: item.colour.hex }" class="color-swatch-box"></span>
 					<strong v-if="item.colour.code">[{{ item.colour.code }}]</strong> {{ item.colour.name }}
-					<span v-if="duplicateStitchIds.has(item.colour.id)" class="hint">
-					  — consider duplicate stitch
-					</span>
+					<span v-if="duplicateStitchIds.has(item.colour.id)"
+					      class="hint">{{ t('knitting.duplicateStitchHint') }}</span>
 				</td>
 				<td>{{ item.stitches }}</td>
 				<td>{{ item.metres.toFixed(1) }} m</td>
@@ -190,11 +190,13 @@ onMounted(draw)
 			</tbody>
 		</table>
 
-		<h4>Row-by-row instructions (from cast-on)</h4>
+		<h4>{{ t('knitting.rowsHeading') }}</h4>
 		<ol class="row-list">
 			<li v-for="row in writtenRows" :key="row.rowNumber">
-				<strong>Row {{ row.rowNumber }} ({{ row.side }}):</strong> {{ row.summary }}
-				<span v-if="row.maxFloat > 5" class="float-note"> — max float {{ row.maxFloat }} sts</span>
+				{{ t('knitting.rowLine', {row: row.rowNumber, side: row.side, summary: row.summary}) }}
+				<span v-if="row.maxFloat > 5" class="float-note">
+					{{ t('knitting.rowFloat', {maximum: row.maxFloat}) }}
+				</span>
 			</li>
 		</ol>
 	</div>

@@ -4,6 +4,9 @@ import type {ColorRequirement, MosaicGrid} from '../types/mosaic'
 import {exportCanvasWithLegend, renderCrossStitchChart} from '../utils/canvasRenderers'
 import {usePdfExport} from '../composables/usePdfExport'
 
+import {useI18n} from '../composables/useI18n'
+const {t} = useI18n()
+
 const props = defineProps<{
 	grid: MosaicGrid;
 	summary: ColorRequirement[];
@@ -26,7 +29,12 @@ function downloadPng() {
 	exportCanvasWithLegend(
 		canvasRef.value,
 		'cross-stitch-pattern.png',
-		`Cross-Stitch Pattern (${fabricCount.value}-Count Aida, ${strandCount.value} Strands)`,
+		t('stitch.exportTitle') + t('stitch.exportSubtitle', {
+			fabric: fabricCount.value,
+			strand: strandCount.value,
+			columns: props.grid[0]?.length ?? 0,
+			rows: props.grid.length
+		}),
 		props.summary,
 		'cross-stitch'
 	)
@@ -35,8 +43,13 @@ function downloadPng() {
 function downloadPdf() {
 	triggerPdfExport({
 		mode: 'cross-stitch',
-		title: 'Cross-Stitch Pattern Chart',
-		subtitle: `${fabricCount.value}-Count Aida | ${strandCount.value} Strands | ${props.grid[0]?.length ?? 0} × ${props.grid.length} stitches`,
+		title: t('stitch.exportTitle'),
+		subtitle: t('stitch.exportSubtitle', {
+			fabric: fabricCount.value,
+			strand: strandCount.value,
+			columns: props.grid[0]?.length ?? 0,
+			rows: props.grid.length
+		}),
 		grid: props.grid,
 		summary: props.summary,
 	})
@@ -51,7 +64,7 @@ onMounted(draw)
 		<div class="toolbar">
 			<div class="stitch-options">
 				<label>
-					Fabric Count:
+					{{ t('stitch.fabric') }}
 					<select v-model.number="fabricCount">
 						<option :value="11">11-count Aida</option>
 						<option :value="14">14-count Aida (Standard)</option>
@@ -61,41 +74,41 @@ onMounted(draw)
 				</label>
 
 				<label>
-					Strands:
+					{{ t('stitch.strands') }}
 					<select v-model.number="strandCount">
-						<option :value="2">2 Strands</option>
-						<option :value="3">3 Strands</option>
+						<option :value="2">{{ t('stitch.strandsUnit', {n: 2}) }}</option>
+						<option :value="3">{{ t('stitch.strandsUnit', {n: 3}) }}</option>
 					</select>
 				</label>
 			</div>
 
 			<p><em>Export Printable Chart</em></p>
 			<div class="btn-group">
-				<button type="button" @click="downloadPng">Export PNG</button>
+				<button type="button" @click="downloadPng">{{ t('export.pngLegend') }}</button>
 				<button :disabled="isExportingPdf" class="primary" type="button" @click="downloadPdf">
-					{{ isExportingPdf ? 'Generating PDF...' : 'Export Vector PDF' }}
+					{{ isExportingPdf ? t('export.pdfGenerating') : t('export.pdf') }}
 				</button>
 			</div>
 		</div>
 
 		<canvas ref="canvasRef"></canvas>
 
-		<h4>Embroidery Floss Key & Thread Estimates</h4>
+		<h4>{{ t('stitch.flossHeading') }}</h4>
 		<table>
 			<thead>
 			<tr>
-				<th>Symbol</th>
-				<th>Color Name</th>
-				<th>Stitches</th>
-				<th>Est. Length (Meters)</th>
-				<th>Est. 8m Skeins</th>
+				<th>{{ t('stitch.columnSymbol') }}</th>
+				<th>{{ t('stitch.columnName') }}</th>
+				<th>{{ t('stitch.columnStitches') }}</th>
+				<th>{{ t('stitch.columnThread') }}</th>
+				<th>{{ t('stitch.columnSkeins') }}</th>
 			</tr>
 			</thead>
 			<tbody>
 			<tr v-for="item in summary" :key="item.id">
 				<td><strong>{{ item.symbol }}</strong></td>
 				<td>
-					<span class="color-swatch-box" :style="{ backgroundColor: item.hex }"></span>
+					<span :style="{ backgroundColor: item.hex }" class="color-swatch-box"></span>
 					{{ item.name }}
 				</td>
 				<td>{{ item.count }}</td>

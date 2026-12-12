@@ -45,7 +45,7 @@ describe('knitting PDF mode', () => {
 		})
 
 		expect(addedPages).toEqual(['Test Pattern — Row-by-row instructions', 'Test Pattern — Materials'])
-		expect(texts.some((t) => t.text.includes('[max float 6 sts]'))).toBe(true)
+		expect(texts.some((t) => t.text.includes('maximum float 6 stitches'))).toBe(true)
 		expect(texts.some((t) => t.text.includes('[Y02] Gold (duplicate stitch)'))).toBe(true)
 	})
 })

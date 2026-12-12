@@ -4,6 +4,9 @@ import type {DotsEnabledShapes, MosaicGrid} from '../types/mosaic'
 import {optimiseDotsLayout, renderDotsCanvas, summarizeDotsParts,} from '../utils/dotsGenerator'
 import {usePdfExport} from '../composables/usePdfExport'
 
+import {useI18n} from '../composables/useI18n'
+const {t} = useI18n()
+
 type BaseTileMode = 'round' | 'both' | 'square';
 
 const props = withDefaults(
@@ -55,8 +58,8 @@ function downloadPng() {
 function downloadPdf() {
 	triggerPdfExport({
 		mode: 'dots',
-		title: 'LEGO DOTS Multi-Shape Pattern',
-		subtitle: `Grid: ${props.grid[0]?.length ?? 0} × ${props.grid.length} (${totalTiles.value} tiles)`,
+		title: t('dots.pdfTitle'),
+		subtitle: t('dots.summaryHeading', {total: totalTiles.value}),
 		grid: props.grid,
 		summary: [],
 		dotsPlacements: placements.value,
@@ -72,67 +75,67 @@ onMounted(draw)
 	<div>
 		<div class="toolbar">
 			<div class="dots-options">
-				<div class="pill-group" role="group" aria-label="1×1 base tile shape">
+				<div aria-label="1×1 base tile shape" class="pill-group" role="group">
 					<button
-						type="button"
-						:class="['pill', { active: baseTileMode === 'round' }]"
 						:aria-pressed="baseTileMode === 'round'"
+						:class="['pill', { active: baseTileMode === 'round' }]"
+						type="button"
 						@click="baseTileMode = 'round'"
 					>
-						1×1 Round
+						{{ t('dots.pillRound') }}
 					</button>
 					<button
-						type="button"
-						:class="['pill', { active: baseTileMode === 'both' }]"
 						:aria-pressed="baseTileMode === 'both'"
+						:class="['pill', { active: baseTileMode === 'both' }]"
+						type="button"
 						@click="baseTileMode = 'both'"
 					>
-						Both
+						{{ t('dots.pillBoth') }}
 					</button>
 					<button
-						type="button"
-						:class="['pill', { active: baseTileMode === 'square' }]"
 						:aria-pressed="baseTileMode === 'square'"
+						:class="['pill', { active: baseTileMode === 'square' }]"
+						type="button"
 						@click="baseTileMode = 'square'"
 					>
-						1×1 Square
+						{{ t('dots.pillSquare') }}
 					</button>
 				</div>
 
 				<label>
 					<input v-model="use2x2Round" type="checkbox"/>
-					2×2 Round
+					{{ t('dots.option2x2') }}
 				</label>
 				<label>
 					<input v-model="useQuarter1x1" type="checkbox"/>
-					1×1 Quarter-Circle
+					{{ t('dots.optionQuarter') }}
 				</label>
 			</div>
 
 			<p><em>Export DOTS Sheet ({{ totalTiles }} tiles)</em></p>
 			<div class="btn-group">
-				<button type="button" @click="downloadPng">Export PNG</button>
-				<button type="button" class="primary" :disabled="isExportingPdf" @click="downloadPdf">
-					{{ isExportingPdf ? 'Generating PDF...' : 'Export Vector PDF' }}
+				<button type="button" @click="downloadPng">{{ t('export.png') }}</button>
+				<button :disabled="isExportingPdf" class="primary" type="button" @click="downloadPdf">
+					{{ isExportingPdf ? t('export.pdfGenerating') : t('export.pdf') }}
 				</button>
 			</div>
 		</div>
 
 		<canvas ref="canvasRef"></canvas>
 
-		<h4>LEGO DOTS Parts Summary ({{ totalTiles }} Tiles Total)</h4>
+		<h4>{{ t('dots.summaryHeading', {total: totalTiles}) }}</h4>
 		<table>
 			<thead>
 			<tr>
-				<th>Colour</th>
-				<th>Tile shape</th>
-				<th>Quantity</th>
+				<th>{{ t('dots.columnColour') }}</th>
+				<th>{{ t('dots.columnShape') }}</th>
+				<th>{{ t('dots.columnQuantity') }}</th>
 			</tr>
 			</thead>
 			<tbody>
 			<tr v-for="(item, idx) in partsList" :key="`${item.color.id}-${item.shapeLabel}-${idx}`">
 				<td>
-					<span class="color-swatch-box" :style="{ backgroundColor: item.color.hex }"></span>
+					<span :style="{ backgroundColor: item.color.hex }" class="color-swatch-box"></span>
 					<strong v-if="item.color.code">[{{ item.color.code }}]</strong> {{ item.color.name }}
 				</td>
 				<td>{{ item.shapeLabel }}</td>
@@ -158,35 +161,5 @@ onMounted(draw)
 	gap: 0.85rem;
 	align-items: center;
 	font-size: 0.9rem;
-}
-
-.pill-group {
-	display: inline-flex;
-	background: #f3f4f6;
-	border: 1px solid #d1d5db;
-	border-radius: 9999px;
-	padding: 2px;
-}
-
-.pill {
-	border: none;
-	background: transparent;
-	color: #374151;
-	padding: 0.25rem 0.7rem;
-	border-radius: 9999px;
-	font-size: 0.85rem;
-	cursor: pointer;
-	transition: background 0.15s, color 0.15s;
-}
-
-.pill:hover {
-	color: #111827;
-}
-
-.pill.active {
-	background: #ffffff;
-	color: #111827;
-	font-weight: 600;
-	box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
 }
 </style>

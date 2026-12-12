@@ -1,6 +1,8 @@
 import type {jsPDF} from 'jspdf'
 import type {OutputMode} from '../../types/mosaic'
 
+import {t, useI18n} from '../../composables/useI18n'
+
 export type IsoPaperFormat = 'a4' | 'a3' | 'a2' | 'a1' | 'a0';
 
 export interface IsoSpec {
@@ -76,7 +78,8 @@ export async function registerUtf8Fonts(doc: jsPDF): Promise<boolean> {
 }
 
 export function formatCreationDate(date = new Date()): string {
-	return new Intl.DateTimeFormat('en-DK', {
+	const {dateLocale} = useI18n()
+	return new Intl.DateTimeFormat(dateLocale.value, {
 		year: 'numeric',
 		month: 'short',
 		day: '2-digit',
@@ -84,7 +87,7 @@ export function formatCreationDate(date = new Date()): string {
 }
 
 export function pickBestIsoFormat(
-	cols: number,
+	columns: number,
 	rows: number,
 	isLandscape: boolean,
 	mode: OutputMode,
@@ -107,7 +110,7 @@ export function pickBestIsoFormat(
 		const availW = pageW - margin * 2 - (isLandscape ? headerBandMm : 0)
 		const availH = pageH - margin * 2 - (isLandscape ? 0 : headerBandMm) - 8
 
-		if(cols * minCellMm <= availW && rows * minCellMm <= availH) {
+		if(columns * minCellMm <= availW && rows * minCellMm <= availH) {
 			return spec
 		}
 	}
@@ -125,7 +128,8 @@ export function drawShortEdgeHeader(
 ): void {
 	const pageW = doc.internal.pageSize.getWidth()
 	const pageH = doc.internal.pageSize.getHeight()
-	const rightText = `${meta.createdDate} • Page ${pageNumber} of ${totalPages}`
+	const pageLabel = t('pdf.pageOf', {page: pageNumber, total: totalPages})
+	const rightText = `${meta.createdDate} • ${pageLabel}`
 
 	doc.setFont(textFont, 'normal')
 

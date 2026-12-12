@@ -4,6 +4,9 @@ import type {ColorRequirement, MosaicGrid} from '../types/mosaic'
 import {exportCanvasWithLegend, renderNormalMosaic} from '../utils/canvasRenderers'
 import {usePdfExport} from '../composables/usePdfExport'
 
+import {useI18n} from '../composables/useI18n'
+const {t} = useI18n()
+
 const props = defineProps<{
 	grid: MosaicGrid;
 	summary: ColorRequirement[];
@@ -26,8 +29,8 @@ function downloadPng() {
 function downloadPdf() {
 	triggerPdfExport({
 		mode: 'mosaic',
-		title: 'Mosaic Artwork Pattern',
-		subtitle: `Dimensions: ${props.grid[0]?.length ?? 0} × ${props.grid.length} tiles`,
+		title: t('tab.mosaic'),
+		subtitle: t('mosaic.dimensions', {columns: props.grid[0]?.length ?? 0, rows: props.grid.length}),
 		grid: props.grid,
 		summary: props.summary,
 	})
@@ -40,12 +43,12 @@ onMounted(draw)
 <template>
 	<div>
 		<div class="toolbar">
-			<span><strong>Dimensions:</strong> {{ grid[0]?.length ?? 0 }} × {{ grid.length }} tiles</span>
+			<span class="meta">{{ t('mosaic.dimensions', {columns: grid[0]?.length ?? 0, rows: grid.length}) }}</span>
 
 			<div class="btn-group">
-				<button type="button" @click="downloadPng">Export PNG</button>
+				<button type="button" @click="downloadPng">{{ t('export.png') }}</button>
 				<button :disabled="isExportingPdf" class="primary" type="button" @click="downloadPdf">
-					{{ isExportingPdf ? 'Generating PDF...' : 'Export Vector PDF' }}
+					{{ isExportingPdf ? t('export.pdfGenerating') : t('export.pdf') }}
 				</button>
 			</div>
 		</div>

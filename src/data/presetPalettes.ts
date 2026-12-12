@@ -4,10 +4,10 @@ export const PRESET_PALETTES: PresetPalette[] = [
 	// --- DMC Embroidery Floss ---
 	{
 		id: 'dmc-minimal',
-		category: 'Embroidery (DMC)',
+		categoryKey: 'preset.category.dmc',
 		defaultMode: 'cross-stitch',
-		label: 'DMC Floss (Minimal 6)',
-		description: 'Essential 6-colour DMC primary & monochrome starter palette.',
+		labelKey: 'preset.dmcMinimal.label',
+		descriptionKey: 'preset.dmcMinimal.description',
 		colors: [
 			{code: 'DMC B5200', name: 'Snow White', hex: '#FFFFFF', symbol: '○'},
 			{code: 'DMC 310', name: 'Black', hex: '#111111', symbol: '■'},
@@ -19,10 +19,10 @@ export const PRESET_PALETTES: PresetPalette[] = [
 	},
 	{
 		id: 'dmc-core',
-		category: 'Embroidery (DMC)',
+		categoryKey: 'preset.category.dmc',
 		defaultMode: 'cross-stitch',
-		label: 'DMC Floss (Essential 16)',
-		description: 'International DMC stranded cotton colour codes & standard names.',
+		labelKey: 'preset.dmcCore.label',
+		descriptionKey: 'preset.dmcCore.description',
 		colors: [
 			{code: 'DMC B5200', name: 'Snow White', hex: '#FFFFFF', symbol: '○'},
 			{code: 'DMC 310', name: 'Black', hex: '#111111', symbol: '■'},
@@ -46,10 +46,10 @@ export const PRESET_PALETTES: PresetPalette[] = [
 	// --- Anchor Embroidery Floss ---
 	{
 		id: 'anchor-minimal',
-		category: 'Embroidery (Anchor)',
+		categoryKey: 'preset.category.anchor',
 		defaultMode: 'cross-stitch',
-		label: 'Anchor Floss (Minimal 6)',
-		description: 'Essential 6-colour Anchor primary & monochrome starter palette.',
+		labelKey: 'preset.anchorMinimal.label',
+		descriptionKey: 'preset.anchorMinimal.description',
 		colors: [
 			{code: 'ANC 2', name: 'White', hex: '#FFFFFF', symbol: '○'},
 			{code: 'ANC 403', name: 'Black', hex: '#121212', symbol: '■'},
@@ -61,10 +61,10 @@ export const PRESET_PALETTES: PresetPalette[] = [
 	},
 	{
 		id: 'anchor-core',
-		category: 'Embroidery (Anchor)',
+		categoryKey: 'preset.category.anchor',
 		defaultMode: 'cross-stitch',
-		label: 'Anchor Floss (Essential 14)',
-		description: 'International Anchor stranded cotton colour codes & names.',
+		labelKey: 'preset.anchorCore.label',
+		descriptionKey: 'preset.anchorCore.description',
 		colors: [
 			{code: 'ANC 2', name: 'White', hex: '#FFFFFF', symbol: '○'},
 			{code: 'ANC 403', name: 'Black', hex: '#121212', symbol: '■'},
@@ -86,10 +86,10 @@ export const PRESET_PALETTES: PresetPalette[] = [
 	// --- Classic 1x1 Round Tile Mosaic ---
 	{
 		id: 'brick-minimal',
-		category: '1×1 Round Tile Mosaic',
+		categoryKey: 'preset.category.studs',
 		defaultMode: 'studs',
-		label: 'Stud Mosaic (Minimal 6)',
-		description: 'Core 6 primary & neutral colours for compact 1×1 round tile builds.',
+		labelKey: 'preset.brickMinimal.label',
+		descriptionKey: 'preset.brickMinimal.description',
 		colors: [
 			{code: 'ID 01', name: 'White', hex: '#F4F4F4', symbol: '○'},
 			{code: 'ID 26', name: 'Black', hex: '#1B2A34', symbol: '■'},
@@ -101,10 +101,10 @@ export const PRESET_PALETTES: PresetPalette[] = [
 	},
 	{
 		id: 'brick-mosaic',
-		category: '1×1 Round Tile Mosaic',
+		categoryKey: 'preset.category.studs',
 		defaultMode: 'studs',
-		label: 'Stud Mosaic (Classic 16)',
-		description: 'Standard hobbyist colours for 1×1 round building tiles & art sets.',
+		labelKey: 'preset.brickMosaic.label',
+		descriptionKey: 'preset.brickMosaic.description',
 		colors: [
 			{code: 'ID 01', name: 'White', hex: '#F4F4F4', symbol: '○'},
 			{code: 'ID 26', name: 'Black', hex: '#1B2A34', symbol: '■'},
@@ -128,10 +128,10 @@ export const PRESET_PALETTES: PresetPalette[] = [
 	// --- LEGO DOTS ---
 	{
 		id: 'lego-dots-minimal',
-		category: 'LEGO DOTS',
+		categoryKey: 'preset.category.dots',
 		defaultMode: 'dots',
-		label: 'LEGO DOTS Starter Pack (Minimal 6)',
-		description: 'Signature 6-colour DOTS starter mix (Coral, Azure, Bright Yellow, Lavender, White & Black).',
+		labelKey: 'preset.dotsMinimal.label',
+		descriptionKey: 'preset.dotsMinimal.description',
 		colors: [
 			{code: 'DOTS 01', name: 'White', hex: '#F4F4F4', symbol: '○'},
 			{code: 'DOTS 26', name: 'Black', hex: '#1B2A34', symbol: '■'},
@@ -143,10 +143,10 @@ export const PRESET_PALETTES: PresetPalette[] = [
 	},
 	{
 		id: 'lego-dots-core',
-		category: 'LEGO DOTS',
+		categoryKey: 'preset.category.dots',
 		defaultMode: 'dots',
-		label: 'LEGO DOTS Extra Pack (16)',
-		description: 'Signature colours from Extra DOTS Series packs (Pastels, Neons, and Metallic Gold).',
+		labelKey: 'preset.dotsCore.label',
+		descriptionKey: 'preset.dotsCore.description',
 		colors: [
 			{code: 'DOTS 01', name: 'White', hex: '#F4F4F4', symbol: '○'},
 			{code: 'DOTS 26', name: 'Black', hex: '#1B2A34', symbol: '■'},
@@ -170,9 +170,9 @@ export const PRESET_PALETTES: PresetPalette[] = [
 	// --- Monochrome / Grayscale ---
 	{
 		id: 'mono-minimal',
-		category: 'Monochrome / Grayscale',
-		label: 'Grayscale Portrait (Minimal 4-Tone)',
-		description: 'High-contrast 4-tone black, white & neutral greys for crisp silhouettes.',
+		categoryKey: 'preset.category.monochrome',
+		labelKey: 'preset.monoMinimal.label',
+		descriptionKey: 'preset.monoMinimal.description',
 		colors: [
 			{code: 'DMC B5200 / ID 01', name: 'Pure White', hex: '#FFFFFF', symbol: '○'},
 			{code: 'DMC 762 / ID 194', name: 'Light Stone Grey', hex: '#BDBDBD', symbol: '◌'},
@@ -182,9 +182,9 @@ export const PRESET_PALETTES: PresetPalette[] = [
 	},
 	{
 		id: 'mono-extended',
-		category: 'Monochrome / Grayscale',
-		label: 'Grayscale Portrait (Smooth 6-Tone)',
-		description: 'Smooth 6-step tonal gradient for detailed black-and-white photography.',
+		categoryKey: 'preset.category.monochrome',
+		labelKey: 'preset.monoSmooth.label',
+		descriptionKey: 'preset.monoSmooth.description',
 		colors: [
 			{code: 'DMC B5200', name: 'Snow White', hex: '#FFFFFF', symbol: '○'},
 			{code: 'DMC 762', name: 'Pearl Grey Very Light', hex: '#DCDCDC', symbol: '◌'},
