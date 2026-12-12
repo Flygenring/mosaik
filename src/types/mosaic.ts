@@ -31,15 +31,15 @@ export interface ColorRequirement extends PaletteColor {
 	skeins: number;
 }
 
-export type StudShape = 'round' | 'square'
+export type StudShape = 'round' | 'square';
 
 export type DotsShape =
 	| '1x1-round'
 	| '1x1-square'
-	| '1x1-quarter-tl' // Top-Left curved arc
-	| '1x1-quarter-tr' // Top-Right curved arc
-	| '1x1-quarter-br' // Bottom-Right curved arc
-	| '1x1-quarter-bl' // Bottom-Left curved arc
+	| '1x1-quarter-top-left' // Top-Left curved arc
+	| '1x1-quarter-top-right' // Top-Right curved arc
+	| '1x1-quarter-bottom-left' // Bottom-Right curved arc
+	| '1x1-quarter-bottom-right' // Bottom-Left curved arc
 	| '2x2-round';
 
 export interface DotsEnabledShapes {
