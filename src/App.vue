@@ -5,20 +5,21 @@ import type {OutputMode, PresetPalette} from './types/mosaic'
 
 import logoUrl from './assets/logo-m.png'
 
-import {LOCALES} from './data/locales'
 import {useI18n} from './composables/useI18n'
 
 const {locale, locales, t} = useI18n()
+const languageOptions = locales.map((code) => ({value: code, label: code.toUpperCase()}))
 
 import {useMosaicProcessor} from './composables/useMosaicProcessor'
 import {preloadPdfExporter} from './composables/usePdfExport'
 
-import ImageControls from './components/ImageControls.vue'
-import PaletteManager from './components/PaletteManager.vue'
 import Mosaic from './components/views/Mosaic.vue'
+import ImageControls from './components/elements/ImageControls.vue'
+import PaletteManager from './components/elements/PaletteManager.vue'
+import PillGroup from './components/controls/PillGroup.vue'
 
-const StudTemplateView = defineAsyncComponent(() => import('./components/views/Stud.vue'))
-const DotsTemplateView = defineAsyncComponent(() => import('./components/views/Dots.vue'))
+const StudView = defineAsyncComponent(() => import('./components/views/Studs.vue'))
+const DotsView = defineAsyncComponent(() => import('./components/views/Dots.vue'))
 const CrossStitchView = defineAsyncComponent(() => import('./components/views/CrossStitch.vue'))
 const KnittingView = defineAsyncComponent(() => import('./components/views/Knitting.vue'))
 
@@ -77,18 +78,7 @@ function handleLoadPreset(preset: PresetPalette): void {
 			<h1>mosaik</h1>
 
 			<div class="header-actions">
-				<div aria-label="Language" class="pill-group" role="group">
-					<button
-						v-for="code in locales"
-						:key="code"
-						:aria-pressed="locale === code"
-						:class="['pill', { active: locale === code }]"
-						type="button"
-						@click="locale = code"
-					>
-						{{ LOCALES[code].name }}
-					</button>
-				</div>
+				<PillGroup v-model="locale" :options="languageOptions" :aria-label="t('nav.language')"/>
 
 				<button
 					:aria-pressed="showAbout"
@@ -197,13 +187,13 @@ function handleLoadPreset(preset: PresetPalette): void {
 					:summary="colorSummary"
 				/>
 
-				<StudTemplateView
+				<StudView
 					v-else-if="activeTab === 'studs'"
 					:grid="gridData"
 					:summary="colorSummary"
 				/>
 
-				<DotsTemplateView
+				<DotsView
 					v-else-if="activeTab === 'dots'"
 					:grid="gridData"
 					:min-color-count="minColorCount"

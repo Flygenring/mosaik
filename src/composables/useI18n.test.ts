@@ -39,4 +39,18 @@ describe('useI18n', () => {
 			expect(entry.messages['about.tips']).toHaveLength(englishTips)
 		}
 	})
+
+	it('uses identical {placeholder} tokens across every locale for every key', () => {
+		const extractTokens = (text: string) => [...text.matchAll(/\{[^}]+\}/g)].map((m) => m[0]).sort()
+
+		for(const [key, englishValue] of Object.entries(LOCALES.en.messages)) {
+			if(typeof englishValue !== 'string') continue
+			const expectedTokens = extractTokens(englishValue)
+
+			for(const [localeCode, entry] of Object.entries(LOCALES)) {
+				const value = entry.messages[key as keyof typeof entry.messages]
+				expect(extractTokens(String(value)), `${localeCode}:${key}`).toEqual(expectedTokens)
+			}
+		}
+	})
 })

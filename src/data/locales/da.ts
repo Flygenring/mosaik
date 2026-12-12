@@ -5,6 +5,7 @@ export const da: TranslationDictionary = {
 	'app.subtitle': 'Omdan digitale billeder til mønstre til almindelig mosaik, stramaj, perlevævning og andre gitter- og prikbaserede håndarbejder.',
 	'nav.about': 'Om',
 	'nav.editor': 'Editor',
+	'nav.language': 'Sprog',
 	'tab.mosaic': 'Almindelig mosaik',
 	'tab.studs': '1×1-brikskabelon',
 	'tab.dots': 'LEGO DOTS (flerformet)',
@@ -117,6 +118,7 @@ export const da: TranslationDictionary = {
 	'studs.pdfListSquare': 'Stykliste – 1×1 firkantede brikker',
 
 	// DOTS View
+	'dots.baseTileAriaLabel': '1×1-grundbrikform',
 	'dots.pillRound': '1×1 rund',
 	'dots.pillBoth': 'Begge',
 	'dots.pillSquare': '1×1 firkantet',

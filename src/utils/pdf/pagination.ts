@@ -5,7 +5,7 @@ export const A4_PORTRAIT_W = 210
 export const A4_PORTRAIT_H = 297
 
 export interface PortraitSectionContext {
-	doc: jsPDF;
+	document: jsPDF;
 	title: string;
 	margin: number;
 	headerBandMm: number;
@@ -45,7 +45,7 @@ export function renderPaginatedTable<T>(
 		renderRow: (item: T, cursorY: number) => void;
 	}
 ): void {
-	const {doc, title, margin, textFont, addPortraitPage} = ctx
+	const {document, title, margin, textFont, addPortraitPage} = ctx
 	const {sectionTitle, columns, items, renderRow} = opts
 
 	const rowHeightMm = 7
@@ -55,24 +55,24 @@ export function renderPaginatedTable<T>(
 	const materialsTitle = t('pdf.materialsTitle', {title})
 
 	const drawHeaderBar = (y: number): number => {
-		doc.setFillColor(243, 244, 246)
-		doc.rect(margin, y, listWidth, tableHeaderHeightMm, 'F')
-		doc.setFont(textFont, 'normal')
-		doc.setFontSize(9)
-		doc.setTextColor(31, 41, 55)
+		document.setFillColor(243, 244, 246)
+		document.rect(margin, y, listWidth, tableHeaderHeightMm, 'F')
+		document.setFont(textFont, 'normal')
+		document.setFontSize(9)
+		document.setTextColor(31, 41, 55)
 
 		for(const col of columns) {
-			doc.text(col.label, margin + col.offsetX, y + 5)
+			document.text(col.label, margin + col.offsetX, y + 5)
 		}
 		return y + tableHeaderHeightMm
 	}
 
 	const startY = addPortraitPage(materialsTitle)
 
-	doc.setFont(textFont, 'normal')
-	doc.setFontSize(12)
-	doc.setTextColor(17, 24, 39)
-	doc.text(sectionTitle, margin, startY + 4)
+	document.setFont(textFont, 'normal')
+	document.setFontSize(12)
+	document.setTextColor(17, 24, 39)
+	document.text(sectionTitle, margin, startY + 4)
 
 	const firstPageRows = Math.max(
 		1,
@@ -84,19 +84,19 @@ export function renderPaginatedTable<T>(
 	const rowsPerPage = computeItemsPerPage(items.length, firstPageRows)
 
 	let cursorY = drawHeaderBar(startY + sectionHeadingHeightMm)
-	doc.setFontSize(9)
+	document.setFontSize(9)
 
 	for(let i = 0; i < items.length; i++) {
 		if(i > 0 && i % rowsPerPage === 0) {
 			const nextStartY = addPortraitPage(materialsTitle)
 			cursorY = drawHeaderBar(nextStartY)
-			doc.setFontSize(9)
+			document.setFontSize(9)
 		}
 
 		renderRow(items[i], cursorY)
 
-		doc.setDrawColor(229, 231, 235)
-		doc.line(margin, cursorY + rowHeightMm, margin + listWidth, cursorY + rowHeightMm)
+		document.setDrawColor(229, 231, 235)
+		document.line(margin, cursorY + rowHeightMm, margin + listWidth, cursorY + rowHeightMm)
 		cursorY += rowHeightMm
 	}
 }

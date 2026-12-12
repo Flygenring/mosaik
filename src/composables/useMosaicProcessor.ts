@@ -89,11 +89,11 @@ export function useMosaicProcessor() {
 		const offCanvas = document.createElement('canvas')
 		offCanvas.width = columns
 		offCanvas.height = rows
-		const ctx = offCanvas.getContext('2d')
-		if(!ctx) return
+		const context = offCanvas.getContext('2d')
+		if(!context) return
 
-		ctx.drawImage(img, 0, 0, columns, rows)
-		const imgData = ctx.getImageData(0, 0, columns, rows).data
+		context.drawImage(img, 0, 0, columns, rows)
+		const imgData = context.getImageData(0, 0, columns, rows).data
 
 		// Copy pixels into a mutable float buffer so Floyd-Steinberg error diffusion can modify neighbours
 		const buffer = new Float32Array(columns * rows * 3)

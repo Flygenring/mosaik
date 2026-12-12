@@ -1,4 +1,5 @@
 import type {ColorRequirement, MosaicGrid, StudShape} from '../types/mosaic'
+import {squareTileBox, TILE_PROPORTIONS, tintHexToCss} from './geometry'
 
 export function renderNormalMosaic(canvas: HTMLCanvasElement, grid: MosaicGrid, cellSize = 20): void {
 	const rows = grid.length
@@ -40,27 +41,30 @@ export function renderStudTemplate(canvas: HTMLCanvasElement, grid: MosaicGrid, 
 			const cell = grid[y][x]
 			const cx = x * cellSize + cellSize / 2
 			const cy = y * cellSize + cellSize / 2
-			const radius = cellSize * 0.44
 
 			// Outer 1x1 tile
 			ctx.fillStyle = cell.hex
 			if(studShape === 'square') {
-				const pad = cellSize * 0.06
-				const size = cellSize - pad * 2
+				const box = squareTileBox(
+					x * cellSize,
+					y * cellSize,
+					cellSize,
+					TILE_PROPORTIONS.squarePaddingRatio
+				)
 				ctx.beginPath()
-				ctx.roundRect(x * cellSize + pad, y * cellSize + pad, size, size, cellSize * 0.12)
+				ctx.roundRect(box.x, box.y, box.size, box.size, box.cornerRadius)
 				ctx.fill()
 			} else {
 				ctx.beginPath()
-				ctx.arc(cx, cy, cellSize * 0.44, 0, Math.PI * 2)
+				ctx.arc(cx, cy, cellSize * TILE_PROPORTIONS.studOuterRadiusRatio, 0, Math.PI * 2)
 				ctx.fill()
 			}
 
 			// Inner stud ring
-			ctx.beginPath()
-			ctx.arc(cx, cy, radius * 0.65, 0, Math.PI * 2)
 			ctx.strokeStyle = 'rgba(255, 255, 255, 0.28)'
 			ctx.lineWidth = 1.5
+			ctx.beginPath()
+			ctx.arc(cx, cy, cellSize * TILE_PROPORTIONS.studInnerRadiusRatio, 0, Math.PI * 2)
 			ctx.stroke()
 		}
 	}
@@ -89,7 +93,7 @@ export function renderCrossStitchChart(canvas: HTMLCanvasElement, grid: MosaicGr
 			const py = y * cellSize
 
 			// Light tint wash
-			ctx.fillStyle = `${cell.hex}33`
+			ctx.fillStyle = tintHexToCss(cell.hex)
 			ctx.fillRect(px, py, cellSize, cellSize)
 
 			// High-contrast symbol

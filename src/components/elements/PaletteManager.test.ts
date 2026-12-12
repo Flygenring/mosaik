@@ -1,7 +1,7 @@
 import {mount} from '@vue/test-utils'
 import {describe, expect, it} from 'vitest'
 import PaletteManager from './PaletteManager.vue'
-import {PRESET_PALETTES} from '../data/presetPalettes'
+import {PRESET_PALETTES} from '../../data/presetPalettes'
 
 describe('PaletteManager', () => {
 	it('groups presets into optgroups and disables extraction until an image is loaded', async() => {

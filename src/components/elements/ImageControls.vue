@@ -1,7 +1,7 @@
 <script setup lang="ts">
-import sampleUrl from '../assets/nyan-cat.jpg'
+import sampleUrl from '../../assets/nyan-cat.jpg'
 
-import {useI18n} from '../composables/useI18n.ts'
+import {useI18n} from '../../composables/useI18n.ts'
 const {t} = useI18n()
 
 const gridWidth = defineModel<number>('gridWidth', {required: true})

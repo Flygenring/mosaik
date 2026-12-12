@@ -108,7 +108,7 @@ onMounted(draw)
 
 <template>
 	<div>
-		<div class="toolbar">
+		<OutputToolbar :is-exporting-pdf="isExportingPdf" @export-png="downloadPng" @export-pdf="downloadPdf">
 			<div class="knit-controls">
 				<label>
 					{{ t('knitting.stitches') }}
@@ -152,7 +152,7 @@ onMounted(draw)
 					{{ isExportingPdf ? t('export.pdfGenerating') : t('export.pdf') }}
 				</button>
 			</div>
-		</div>
+		</OutputToolbar>
 
 		<p class="meta">
 			{{ t('knitting.castOn', {columns: grid[0]?.length ?? 0, w: dimensions.widthCm, h: dimensions.heightCm,}) }}
@@ -178,10 +178,8 @@ onMounted(draw)
 			<tr v-for="item in yarnList" :key="item.colour.id">
 				<td><strong>{{ item.code }}</strong></td>
 				<td>
-					<span :style="{ backgroundColor: item.colour.hex }" class="color-swatch-box"></span>
-					<strong v-if="item.colour.code">[{{ item.colour.code }}]</strong> {{ item.colour.name }}
-					<span v-if="duplicateStitchIds.has(item.colour.id)"
-					      class="hint">{{ t('knitting.duplicateStitchHint') }}</span>
+					<ColorSwatch :hex="item.colour.hex" :code="item.colour.code" :name="item.colour.name" />
+					<span v-if="duplicateStitchIds.has(item.colour.id)" class="hint">{{ t('knitting.duplicateStitchHint') }}</span>
 				</td>
 				<td>{{ item.stitches }}</td>
 				<td>{{ item.metres.toFixed(1) }} m</td>

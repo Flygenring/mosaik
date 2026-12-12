@@ -1,5 +1,6 @@
 import type {KnittingConstruction, KnittingRowInstruction, KnittingTechnique, MosaicGrid, PaletteColor, YarnRequirement,} from '../types/mosaic'
 import {t} from '../composables/useI18n'
+import {tintHexToCss} from './geometry.ts'
 
 export interface KnittingSettings {
 	stsPer10Cm: number;
@@ -200,7 +201,7 @@ export function renderKnittingChart(
 			const px = leftRulerW + x * cellWidth
 			const py = y * cellHeight
 
-			ctx.fillStyle = `${cell.hex}44`
+			ctx.fillStyle = tintHexToCss(cell.hex)
 			ctx.fillRect(px, py, cellWidth, cellHeight)
 
 			ctx.fillStyle = '#111827'

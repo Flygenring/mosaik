@@ -31,7 +31,7 @@ export function createModeSpy() {
 	} as unknown as jsPDF
 
 	const ctx: PortraitSectionContext = {
-		doc,
+		document: doc,
 		title: 'Test Pattern',
 		margin: 15,
 		headerBandMm: 12,

@@ -5,6 +5,7 @@ export const en: TranslationDictionary = {
 	'app.subtitle': 'Turn digital images into patterns for mosaics, needlepoint, bead weaving, and other grid and dot-based crafting.',
 	'nav.about': 'About',
 	'nav.editor': 'Editor',
+	'nav.language': 'Language',
 	'tab.mosaic': 'Normal Mosaic',
 	'tab.studs': '1×1 Tiles',
 	'tab.dots': 'LEGO DOTS (Multi-Shape)',
@@ -117,6 +118,7 @@ export const en: TranslationDictionary = {
 	'studs.pdfListSquare': '1×1 Square Tile Parts List',
 
 	// DOTS View
+	'dots.baseTileAriaLabel': '1×1 base tile shape',
 	'dots.pillRound': '1×1 Round',
 	'dots.pillBoth': 'Both',
 	'dots.pillSquare': '1×1 Square',

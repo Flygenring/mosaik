@@ -2,6 +2,7 @@ export type NavigationKey =
 	| 'app.subtitle'
 	| 'nav.about'
 	| 'nav.editor'
+	| 'nav.language'
 	| 'tab.mosaic'
 	| 'tab.studs'
 	| 'tab.dots'
@@ -88,6 +89,7 @@ export type StudsViewKey =
 	| 'studs.pdfListSquare';
 
 export type DotsViewKey =
+	| 'dots.baseTileAriaLabel'
 	| 'dots.pillRound'
 	| 'dots.pillBoth'
 	| 'dots.pillSquare'

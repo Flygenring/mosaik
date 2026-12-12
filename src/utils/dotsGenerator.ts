@@ -1,5 +1,6 @@
 import type {DotsEnabledShapes, DotsPartRequirement, DotsShape, DotsTilePlacement, MosaicGrid, PaletteColor,} from '../types/mosaic'
 import {findClosestColor, hexToRgb} from './colorMath'
+import {quarterCircleGeometry, squareTileBox, TILE_PROPORTIONS, type QuarterCircleShape,} from './geometry'
 import {t} from '../composables/useI18n'
 
 export const DEFAULT_DOTS_SHAPES: DotsEnabledShapes = {
@@ -261,83 +262,65 @@ export function renderDotsCanvas(
 	canvas.width = columns * cellSize
 	canvas.height = rows * cellSize
 
-	const ctx = canvas.getContext('2d')
-	if(!ctx) return
+	const context = canvas.getContext('2d')
+	if(!context) return
 
-	ctx.fillStyle = '#181a1f'
-	ctx.fillRect(0, 0, canvas.width, canvas.height)
+	context.fillStyle = '#181a1f'
+	context.fillRect(0, 0, canvas.width, canvas.height)
 
-	ctx.fillStyle = '#2a2e36'
+	context.fillStyle = '#2a2e36'
 	for(let y = 0; y < rows; y++) {
 		for(let x = 0; x < columns; x++) {
-			ctx.beginPath()
-			ctx.arc((x + 0.5) * cellSize, (y + 0.5) * cellSize, cellSize * 0.22, 0, Math.PI * 2)
-			ctx.fill()
+			context.beginPath()
+			context.arc((x + 0.5) * cellSize, (y + 0.5) * cellSize, cellSize * TILE_PROPORTIONS.dotsBasePegRadiusRatio, 0, Math.PI * 2)
+			context.fill()
 		}
 	}
 
-	const pad = cellSize * 0.05
+	const padding = cellSize * TILE_PROPORTIONS.dotsPaddingRatio
 	for(const tile of placements) {
-		const px = tile.x * cellSize
-		const py = tile.y * cellSize
+		const pixelX = tile.x * cellSize
+		const pixelY = tile.y * cellSize
 
-		ctx.fillStyle = tile.color.hex
-		ctx.strokeStyle = 'rgba(0,0,0,0.45)'
-		ctx.lineWidth = 1
+		context.fillStyle = tile.color.hex
+		context.strokeStyle = 'rgba(0,0,0,0.45)'
+		context.lineWidth = 1
 
 		if(tile.shape === '2x2-round') {
-			ctx.beginPath()
-			ctx.arc(px + cellSize, py + cellSize, cellSize - pad, 0, Math.PI * 2)
-			ctx.fill()
-			ctx.stroke()
+			context.beginPath()
+			context.arc(pixelX + cellSize, pixelY + cellSize, cellSize - padding, 0, Math.PI * 2)
+			context.fill()
+			context.stroke()
 		} else if(tile.shape === '1x1-round') {
-			ctx.beginPath()
-			ctx.arc(px + cellSize / 2, py + cellSize / 2, cellSize / 2 - pad, 0, Math.PI * 2)
-			ctx.fill()
-			ctx.stroke()
+			context.beginPath()
+			context.arc(pixelX + cellSize / 2, pixelY + cellSize / 2, cellSize / 2 - padding, 0, Math.PI * 2)
+			context.fill()
+			context.stroke()
 		} else if(tile.shape === '1x1-square') {
-			ctx.beginPath()
-			ctx.roundRect(px + pad, py + pad, cellSize - pad * 2, cellSize - pad * 2, cellSize * 0.12)
-			ctx.fill()
-			ctx.stroke()
+			const box = squareTileBox(pixelX, pixelY, cellSize, TILE_PROPORTIONS.dotsPaddingRatio)
+			context.beginPath()
+			context.roundRect(box.x, box.y, box.size, box.size, box.cornerRadius)
+			context.fill()
+			context.stroke()
 		} else {
-			drawQuarterCircle(ctx, px, py, cellSize, pad, tile.shape)
+			drawQuarterCircle(context, pixelX, pixelY, cellSize, padding, tile.shape)
 		}
 	}
 }
 
 function drawQuarterCircle(
-	ctx: CanvasRenderingContext2D,
-	px: number,
-	py: number,
+	context: CanvasRenderingContext2D,
+	pixelX: number,
+	pixelY: number,
 	cellSize: number,
-	pad: number,
-	shape: DotsShape
+	padding: number,
+	shape: QuarterCircleShape
 ): void {
-	const r = cellSize - pad * 2
-	ctx.beginPath()
-	if(shape === '1x1-quarter-bottom-right') {
-		const cx = px + cellSize - pad
-		const cy = py + cellSize - pad
-		ctx.moveTo(cx, cy)
-		ctx.arc(cx, cy, r, Math.PI, Math.PI * 1.5)
-	} else if(shape === '1x1-quarter-bottom-left') {
-		const cx = px + pad
-		const cy = py + cellSize - pad
-		ctx.moveTo(cx, cy)
-		ctx.arc(cx, cy, r, Math.PI * 1.5, Math.PI * 2)
-	} else if(shape === '1x1-quarter-top-right') {
-		const cx = px + cellSize - pad
-		const cy = py + pad
-		ctx.moveTo(cx, cy)
-		ctx.arc(cx, cy, r, Math.PI * 0.5, Math.PI)
-	} else if(shape === '1x1-quarter-top-left') {
-		const cx = px + pad
-		const cy = py + pad
-		ctx.moveTo(cx, cy)
-		ctx.arc(cx, cy, r, 0, Math.PI * 0.5)
-	}
-	ctx.closePath()
-	ctx.fill()
-	ctx.stroke()
+	const geo = quarterCircleGeometry(pixelX, pixelY, cellSize, padding, shape)
+	context.beginPath()
+	context.moveTo(geo.centreX, geo.centreY)
+	context.arc(geo.centreX, geo.centreY, geo.radius, geo.startAngle, geo.endAngle)
+	context.closePath()
+	context.fill()
+	context.stroke()
 }

@@ -1,10 +1,11 @@
 import type {jsPDF} from 'jspdf'
 import type {ColorRequirement, MosaicGrid, StudShape} from '../../../types/mosaic'
+import {squareTileBox, TILE_PROPORTIONS} from '../../geometry'
 import {hexToRgbTuple, renderPaginatedTable, type PortraitSectionContext,} from '../pagination'
 import {t} from '../../../composables/useI18n'
 
 export function renderStudsChart(
-	doc: jsPDF,
+	document: jsPDF,
 	grid: MosaicGrid,
 	startX: number,
 	startY: number,
@@ -14,35 +15,26 @@ export function renderStudsChart(
 	const rows = grid.length
 	const columns = grid[0].length
 
-	doc.setFillColor(30, 30, 30)
-	doc.rect(startX, startY, columns * cellMm, rows * cellMm, 'F')
+	document.setFillColor(30, 30, 30)
+	document.rect(startX, startY, columns * cellMm, rows * cellMm, 'F')
 
 	for(let y = 0; y < rows; y++) {
 		for(let x = 0; x < columns; x++) {
 			const [r, g, b] = hexToRgbTuple(grid[y][x].hex)
-			const cx = startX + x * cellMm + cellMm / 2
-			const cy = startY + y * cellMm + cellMm / 2
+			const centreX = startX + x * cellMm + cellMm / 2
+			const centreY = startY + y * cellMm + cellMm / 2
 
-			doc.setFillColor(r, g, b)
+			document.setFillColor(r, g, b)
 			if(studShape === 'square') {
-				const pad = cellMm * 0.06
-				const side = cellMm - pad * 2
-				doc.roundedRect(
-					startX + x * cellMm + pad,
-					startY + y * cellMm + pad,
-					side,
-					side,
-					cellMm * 0.12,
-					cellMm * 0.12,
-					'F'
-				)
+				const box = squareTileBox(startX + x * cellMm, startY + y * cellMm, cellMm, TILE_PROPORTIONS.squarePaddingRatio)
+				document.roundedRect(box.x, box.y, box.size, box.size, box.cornerRadius, box.cornerRadius, 'F')
 			} else {
-				doc.circle(cx, cy, cellMm * 0.44, 'F')
+				document.circle(centreX, centreY, cellMm * TILE_PROPORTIONS.studOuterRadiusRatio, 'F')
 			}
 
-			doc.setDrawColor(255, 255, 255)
-			doc.setLineWidth(0.12)
-			doc.circle(cx, cy, cellMm * 0.28, 'S')
+			document.setDrawColor(255, 255, 255)
+			document.setLineWidth(0.12)
+			document.circle(centreX, centreY, cellMm * TILE_PROPORTIONS.studInnerRadiusRatio, 'S')
 		}
 	}
 }
@@ -52,7 +44,7 @@ export function renderStudsMaterials(
 	summary: ColorRequirement[],
 	studShape: StudShape = 'round'
 ): void {
-	const {doc, margin, textFont} = ctx
+	const {document, margin, textFont} = ctx
 
 	renderPaginatedTable(ctx, {
 		sectionTitle: t(studShape === 'square' ? 'studs.pdfListSquare' : 'studs.pdfListRound'),
@@ -63,15 +55,15 @@ export function renderStudsMaterials(
 		items: summary,
 		renderRow: (item, cursorY) => {
 			const [r, g, b] = hexToRgbTuple(item.hex)
-			doc.setFillColor(r, g, b)
-			doc.setDrawColor(60, 60, 60)
-			doc.rect(margin + 2, cursorY + 1.5, 4, 4, 'FD')
+			document.setFillColor(r, g, b)
+			document.setDrawColor(60, 60, 60)
+			document.rect(margin + 2, cursorY + 1.5, 4, 4, 'FD')
 
-			doc.setFont(textFont, 'normal')
-			doc.setTextColor(17, 24, 39)
+			document.setFont(textFont, 'normal')
+			document.setTextColor(17, 24, 39)
 			const label = item.code ? `[${item.code}] ${item.name}` : item.name
-			doc.text(label, margin + 10, cursorY + 5)
-			doc.text(String(item.count), margin + 145, cursorY + 5)
+			document.text(label, margin + 10, cursorY + 5)
+			document.text(String(item.count), margin + 145, cursorY + 5)
 		},
 	})
 }

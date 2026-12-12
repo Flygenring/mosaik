@@ -61,7 +61,7 @@ onMounted(draw)
 
 <template>
 	<div>
-		<div class="toolbar">
+		<OutputToolbar :is-exporting-pdf="isExportingPdf" :has-legend-export="true" @export-png="downloadPng" @export-pdf="downloadPdf">
 			<div class="stitch-options">
 				<label>
 					{{ t('stitch.fabric') }}
@@ -81,15 +81,7 @@ onMounted(draw)
 					</select>
 				</label>
 			</div>
-
-			<p><em>Export Printable Chart</em></p>
-			<div class="btn-group">
-				<button type="button" @click="downloadPng">{{ t('export.pngLegend') }}</button>
-				<button :disabled="isExportingPdf" class="primary" type="button" @click="downloadPdf">
-					{{ isExportingPdf ? t('export.pdfGenerating') : t('export.pdf') }}
-				</button>
-			</div>
-		</div>
+		</OutputToolbar>
 
 		<canvas ref="canvasRef"></canvas>
 
@@ -107,10 +99,7 @@ onMounted(draw)
 			<tbody>
 			<tr v-for="item in summary" :key="item.id">
 				<td><strong>{{ item.symbol }}</strong></td>
-				<td>
-					<span :style="{ backgroundColor: item.hex }" class="color-swatch-box"></span>
-					{{ item.name }}
-				</td>
+				<td><ColorSwatch :hex="item.hex" :code="item.code" :name="item.name" /></td>
 				<td>{{ item.count }}</td>
 				<td>{{ item.meters }} m</td>
 				<td>{{ item.skeins }}</td>
@@ -121,14 +110,6 @@ onMounted(draw)
 </template>
 
 <style scoped>
-.toolbar {
-	display: flex;
-	justify-content: space-between;
-	align-items: center;
-	flex-wrap: wrap;
-	gap: 1rem;
-}
-
 .stitch-options {
 	display: flex;
 	gap: 1rem;

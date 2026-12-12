@@ -1,9 +1,10 @@
 <script setup lang="ts">
 import {computed, reactive, ref} from 'vue'
-import type {PaletteColor, PresetPalette} from '../types/mosaic'
-import {PRESET_PALETTES} from '../data/presetPalettes'
+import type {PaletteColor, PresetPalette} from '../../types/mosaic.ts'
+import {PRESET_PALETTES} from '../../data/presetPalettes.ts'
+import ColorSwatch from '../controls/ColorSwatch.vue';
 
-import {useI18n} from '../composables/useI18n'
+import {useI18n} from '../../composables/useI18n.ts'
 const {t} = useI18n()
 
 const useDithering = defineModel<boolean>('useDithering', {required: true})
@@ -117,10 +118,7 @@ function submitColor() {
 		<!-- Active Swatches -->
 		<div class="swatch-grid">
 			<div v-for="c in palette" :key="c.id" class="swatch-chip">
-				<span :style="{ backgroundColor: c.hex }" class="color-swatch-box"></span>
-				<span>
-					<strong v-if="c.code">[{{ c.code }}]</strong> {{ c.name }} ({{ c.symbol }})
-				</span>
+				<ColorSwatch :hex="c.hex" :code="c.code" :name="`${c.name} (${c.symbol})`" />
 				<button :title="t('palette.removeTitle')" class="remove-btn" type="button"
 						@click="emit('remove-color', c.id)">
 					×

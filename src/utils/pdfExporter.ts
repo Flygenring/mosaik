@@ -95,7 +95,7 @@ export async function exportVectorPdf(options: VectorPdfOptions): Promise<void> 
 		(contentWidth - extraMargins.leftMm - extraMargins.rightMm - gridWidthMm) / 2
 
 	const sectionCtx: PortraitSectionContext = {
-		doc,
+		document: doc,
 		title,
 		margin,
 		headerBandMm,
