@@ -15,14 +15,14 @@ import {preloadPdfExporter} from './composables/usePdfExport'
 
 import ImageControls from './components/ImageControls.vue'
 import PaletteManager from './components/PaletteManager.vue'
-import MosaicView from './components/MosaicView.vue'
+import Mosaic from './components/views/Mosaic.vue'
 
-const StudTemplateView = defineAsyncComponent(() => import('./components/StudTemplateView.vue'))
-const DotsTemplateView = defineAsyncComponent(() => import('./components/DotsTemplateView.vue'))
-const CrossStitchView = defineAsyncComponent(() => import('./components/CrossStitchView.vue'))
-const KnittingView = defineAsyncComponent(() => import('./components/KnittingView.vue'))
+const StudTemplateView = defineAsyncComponent(() => import('./components/views/Stud.vue'))
+const DotsTemplateView = defineAsyncComponent(() => import('./components/views/Dots.vue'))
+const CrossStitchView = defineAsyncComponent(() => import('./components/views/CrossStitch.vue'))
+const KnittingView = defineAsyncComponent(() => import('./components/views/Knitting.vue'))
 
-const AboutView = defineAsyncComponent(() => import('./components/AboutView.vue'))
+const AboutView = defineAsyncComponent(() => import('./components/views/About.vue'))
 
 onMounted(() => {
 	const schedulePreload = () => {
@@ -191,7 +191,7 @@ function handleLoadPreset(preset: PresetPalette): void {
 			</nav>
 
 			<div class="tab-content">
-				<MosaicView
+				<Mosaic
 					v-if="activeTab === 'mosaic'"
 					:grid="gridData"
 					:summary="colorSummary"

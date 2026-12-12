@@ -13,7 +13,7 @@ export default defineConfig({
 						// Keep secondary views in its own chunk
 						{
 							name: 'app-views',
-							test: /src[\\/]components[\\/](MosaicView|StudTemplateView|DotsTemplateView|CrossStitchView|KnittingView|AboutView)\.vue/,
+							test: /src[\\/]components[\\/]views[\\/](Mosaic|Stud|Dots|CrossStitch|Knitting|About)\.vue/,
 							priority: 30,
 						},
 						// Keep Vue framework in its own cacheable vendor chunk

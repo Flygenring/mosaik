@@ -1,10 +1,10 @@
 <script setup lang="ts">
 import {computed, onMounted, ref, watch} from 'vue'
-import type {DotsEnabledShapes, MosaicGrid} from '../types/mosaic'
-import {optimiseDotsLayout, renderDotsCanvas, summarizeDotsParts,} from '../utils/dotsGenerator'
-import {usePdfExport} from '../composables/usePdfExport'
+import type {DotsEnabledShapes, MosaicGrid} from '../../types/mosaic.ts'
+import {optimiseDotsLayout, renderDotsCanvas, summarizeDotsParts,} from '../../utils/dotsGenerator.ts'
+import {usePdfExport} from '../../composables/usePdfExport.ts'
 
-import {useI18n} from '../composables/useI18n'
+import {useI18n} from '../../composables/useI18n.ts'
 const {t} = useI18n()
 
 type BaseTileMode = 'round' | 'both' | 'square';

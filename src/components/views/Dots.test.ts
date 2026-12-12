@@ -1,13 +1,13 @@
 import {mount} from '@vue/test-utils'
 import {describe, expect, it} from 'vitest'
-import DotsTemplateView from './DotsTemplateView.vue'
-import type {PaletteColor} from '../types/mosaic'
+import DotsView from './Dots.vue'
+import type {PaletteColor} from '../../types/mosaic'
 
 const azure: PaletteColor = {id: 1, code: 'DOTS 322', name: 'Medium Azure', hex: '#68C3E2', symbol: '●'}
 
-describe('DotsTemplateView', () => {
+describe('DotsView', () => {
 	it('updates total tile count when 2x2 merging is toggled and switches 1x1 shapes via pills', async() => {
-		const wrapper = mount(DotsTemplateView, {
+		const wrapper = mount(DotsView, {
 			props: {
 				grid: [
 					[azure, azure],

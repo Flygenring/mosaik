@@ -1,10 +1,10 @@
 <script setup lang="ts">
 import {computed, onMounted, ref, watch} from 'vue'
-import type {KnittingConstruction, KnittingTechnique, MosaicGrid} from '../types/mosaic'
-import {YARN_WEIGHT_PRESETS, buildKnittingRows, buildYarnCodes, estimateYarnRequirements, findDuplicateStitchCandidates, finishedSizeCm, renderKnittingChart,} from '../utils/knittingGenerator'
-import {usePdfExport} from '../composables/usePdfExport'
+import type {KnittingConstruction, KnittingTechnique, MosaicGrid} from '../../types/mosaic.ts'
+import {YARN_WEIGHT_PRESETS, buildKnittingRows, buildYarnCodes, estimateYarnRequirements, findDuplicateStitchCandidates, finishedSizeCm, renderKnittingChart,} from '../../utils/knittingGenerator.ts'
+import {usePdfExport} from '../../composables/usePdfExport.ts'
 
-import {useI18n} from '../composables/useI18n'
+import {useI18n} from '../../composables/useI18n.ts'
 const {t} = useI18n()
 
 const props = defineProps<{

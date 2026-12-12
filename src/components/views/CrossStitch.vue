@@ -1,10 +1,10 @@
 <script setup lang="ts">
 import {onMounted, ref, watch} from 'vue'
-import type {ColorRequirement, MosaicGrid} from '../types/mosaic'
-import {exportCanvasWithLegend, renderCrossStitchChart} from '../utils/canvasRenderers'
-import {usePdfExport} from '../composables/usePdfExport'
+import type {ColorRequirement, MosaicGrid} from '../../types/mosaic.ts'
+import {exportCanvasWithLegend, renderCrossStitchChart} from '../../utils/canvasRenderers.ts'
+import {usePdfExport} from '../../composables/usePdfExport.ts'
 
-import {useI18n} from '../composables/useI18n'
+import {useI18n} from '../../composables/useI18n.ts'
 const {t} = useI18n()
 
 const props = defineProps<{
