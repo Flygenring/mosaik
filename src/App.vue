@@ -165,14 +165,14 @@ function handleLoadPreset(preset: PresetPalette): void {
 					{{ t('tab.dots') }}
 				</button>
 				<button
-					:class="{ primary: activeTab === 'knitting' }"
+					:class="{ primary: activeTab === 'cross-stitch' }"
 					type="button"
 					@click="activeTab = 'cross-stitch'"
 				>
 					{{ t('tab.crossStitch') }}
 				</button>
 				<button
-					:class="{ primary: activeTab === 'cross-stitch' }"
+					:class="{ primary: activeTab === 'knitting' }"
 					type="button"
 					@click="activeTab = 'knitting'"
 				>

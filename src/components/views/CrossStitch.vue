@@ -1,14 +1,13 @@
 <script setup lang="ts">
 import {onMounted, ref, watch} from 'vue'
+import {useI18n} from '../../composables/useI18n'
+import {usePdfExport} from '../../composables/usePdfExport'
+import {CANVAS_CELL_PX} from '../../data/appConfig'
+import {MEASUREMENT_STANDARDS} from '../../data/standards'
 import type {ColorRequirement, MosaicGrid} from '../../types/mosaic'
 import {exportCanvasWithLegend, renderCrossStitchChart} from '../../utils/canvasRenderers'
-import {usePdfExport} from '../../composables/usePdfExport'
-
-import {useI18n} from '../../composables/useI18n'
-import {MEASUREMENT_STANDARDS} from '../../data/standards.ts'
-import {CANVAS_CELL_PX} from '../../data/appConfig.ts'
-
-const {t} = useI18n()
+import ColorSwatch from '../controls/ColorSwatch.vue'
+import OutputToolbar from '../elements/OutputToolbar.vue'
 
 const props = defineProps<{
 	grid: MosaicGrid;
@@ -18,6 +17,7 @@ const props = defineProps<{
 const fabricCount = defineModel<number>('fabricCount', {required: true})
 const strandCount = defineModel<number>('strandCount', {required: true})
 
+const {t} = useI18n()
 const canvasRef = ref<HTMLCanvasElement | null>(null)
 const {isExportingPdf, triggerPdfExport} = usePdfExport()
 
@@ -58,27 +58,28 @@ function downloadPdf() {
 	})
 }
 
-watch(() => props.grid, draw, {deep: true})
+watch([() => props.grid, fabricCount, strandCount], draw, {deep: true})
 onMounted(draw)
 </script>
 
 <template>
 	<div>
-		<OutputToolbar :is-exporting-pdf="isExportingPdf" :has-legend-export="true" @export-png="downloadPng"
-		               @export-pdf="downloadPdf">
+		<OutputToolbar :is-exporting-pdf="isExportingPdf" has-legend-export @export-png="downloadPng" @export-pdf="downloadPdf">
 			<div class="stitch-options">
 				<label>
 					{{ t('stitch.fabric') }}
 					<select v-model.number="fabricCount">
-						<option v-for="count in MEASUREMENT_STANDARDS.aidaCounts" :key="count" :value="count">{{ t('stitch.fabricUnit', { count }) }}</option>
+						<option v-for="count in MEASUREMENT_STANDARDS.aidaCounts" :key="count" :value="count">
+							{{ t('stitch.fabricUnit', { count }) }}
+						</option>
 					</select>
 				</label>
 
 				<label>
 					{{ t('stitch.strands') }}
 					<select v-model.number="strandCount">
-						<option :value="2">{{ t('stitch.strandsUnit', {n: 2}) }}</option>
-						<option :value="3">{{ t('stitch.strandsUnit', {n: 3}) }}</option>
+						<option :value="2">{{ t('stitch.strandsUnit', {count: 2}) }}</option>
+						<option :value="3">{{ t('stitch.strandsUnit', {count: 3}) }}</option>
 					</select>
 				</label>
 			</div>
@@ -119,8 +120,9 @@ onMounted(draw)
 }
 
 select {
+	margin-left: 0.4rem;
 	padding: 0.35rem 0.5rem;
-	border-radius: 6px;
 	border: 1px solid #d1d5db;
+	border-radius: 6px;
 }
 </style>

@@ -65,12 +65,7 @@ onMounted(draw)
 
 <template>
 	<div>
-		<OutputToolbar
-			:is-exporting-pdf="isExportingPdf"
-			has-legend-export
-			@export-png="downloadPng"
-			@export-pdf="downloadPdf"
-		>
+		<OutputToolbar :is-exporting-pdf="isExportingPdf" has-legend-export @export-png="downloadPng" @export-pdf="downloadPdf">
 			<label>
 				<strong>{{ t('studs.shapeLabel') }}</strong>
 				<select v-model="studShape">
