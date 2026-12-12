@@ -62,6 +62,25 @@ export function squareTileBox(x: number, y: number, cellSize: number, paddingRat
 	}
 }
 
+export function rectangleTileBox(
+	x: number,
+	y: number,
+	cellSize: number,
+	widthCells: 1 | 2,
+	heightCells: 1 | 2,
+	paddingRatio: number
+) {
+	const padding = cellSize * paddingRatio
+	return {
+		x: x + padding,
+		y: y + padding,
+		width: cellSize * widthCells - padding * 2,
+		height: cellSize * heightCells - padding * 2,
+		cornerRadius: cellSize * TILE_PROPORTIONS.squareCornerRadiusRatio,
+		padding,
+	}
+}
+
 export function quarterCircleGeometry(
 	pixelX: number,
 	pixelY: number,

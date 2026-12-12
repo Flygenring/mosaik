@@ -1,7 +1,7 @@
 import type {jsPDF} from 'jspdf'
 import type {DotsPartRequirement, DotsTilePlacement, MosaicGrid} from '../../../types/mosaic'
 import {hexToRgbTuple, renderPaginatedTable, type PortraitSectionContext,} from '../pagination'
-import {quarterCircleGeometry, squareTileBox, TILE_PROPORTIONS, type QuarterCircleShape,} from '../../geometry'
+import {quarterCircleGeometry, squareTileBox, TILE_PROPORTIONS, type QuarterCircleShape, rectangleTileBox,} from '../../geometry'
 import {t} from '../../../composables/useI18n'
 
 export function renderDotsChart(
@@ -43,6 +43,9 @@ export function renderDotsChart(
 		} else if(tile.shape === '1x1-square') {
 			const box = squareTileBox(pixelX, pixelY, cellMm, TILE_PROPORTIONS.dotsPaddingRatio)
 			document.roundedRect(box.x, box.y, box.size, box.size, box.cornerRadius, box.cornerRadius, 'FD')
+		} else if(tile.shape === '1x2-horizontal' || tile.shape === '1x2-vertical') {
+			const box = rectangleTileBox(pixelX, pixelY, cellMm, tile.width, tile.height, TILE_PROPORTIONS.dotsPaddingRatio)
+			document.roundedRect(box.x, box.y, box.width, box.height, box.cornerRadius, box.cornerRadius, 'FD')
 		} else {
 			drawQuarterCircle(document, pixelX, pixelY, cellMm, padding, tile.shape)
 		}

@@ -93,6 +93,7 @@ export type DotsViewKey =
 	| 'dots.pillRound'
 	| 'dots.pillBoth'
 	| 'dots.pillSquare'
+	| 'dots.option1x2'
 	| 'dots.option2x2'
 	| 'dots.optionQuarter'
 	| 'dots.summaryHeading'
@@ -102,6 +103,7 @@ export type DotsViewKey =
 	| 'dots.shape.1x1-round'
 	| 'dots.shape.1x1-square'
 	| 'dots.shape.1x1-quarter'
+	| 'dots.shape.1x2-rectangle'
 	| 'dots.shape.2x2-round'
 	| 'dots.pdfTitle'
 	| 'dots.pdfListTitle';

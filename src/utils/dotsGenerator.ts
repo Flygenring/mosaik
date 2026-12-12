@@ -1,10 +1,11 @@
 import type {DotsEnabledShapes, DotsPartRequirement, DotsShape, DotsTilePlacement, MosaicGrid, PaletteColor,} from '../types/mosaic'
 import {findClosestColor, hexToRgb} from './colorMath'
-import {quarterCircleGeometry, squareTileBox, TILE_PROPORTIONS, type QuarterCircleShape,} from './geometry'
+import {quarterCircleGeometry, squareTileBox, TILE_PROPORTIONS, type QuarterCircleShape, rectangleTileBox,} from './geometry'
 import {t} from '../composables/useI18n'
 
 export const DEFAULT_DOTS_SHAPES: DotsEnabledShapes = {
 	round2x2: true,
+	rectangle1x2: true,
 	quarter1x1: true,
 	square1x1: true,
 	round1x1: true,
@@ -41,13 +42,31 @@ export function generateDotsLayout(
 					grid[y + 1][x + 1].id === c.id
 				) {
 					visited[y][x] = visited[y][x + 1] = visited[y + 1][x] = visited[y + 1][x + 1] = true
-					placements.push({x, y, size: 2, shape: '2x2-round', color: c})
+					placements.push({x, y, width: 2, height: 2, shape: '2x2-round', color: c})
 				}
 			}
 		}
 	}
 
-	// Pass 2: 1×1 tiles respecting allowed shapes
+	// Pass 2: 1×2 rectangle tiles (horizontal, then vertical)
+	if(shapes.rectangle1x2) {
+		for(let y = 0; y < rows; y++) {
+			for(let x = 0; x < columns; x++) {
+				if(visited[y][x]) continue
+				const colour = grid[y][x]
+
+				if(x + 1 < columns && !visited[y][x + 1] && grid[y][x + 1].id === colour.id) {
+					visited[y][x] = visited[y][x + 1] = true
+					placements.push({x, y, width: 2, height: 1, shape: '1x2-horizontal', color: colour})
+				} else if(y + 1 < rows && !visited[y + 1][x] && grid[y + 1][x].id === colour.id) {
+					visited[y][x] = visited[y + 1][x] = true
+					placements.push({x, y, width: 1, height: 2, shape: '1x2-vertical', color: colour})
+				}
+			}
+		}
+	}
+
+	// Pass 3: 1×1 tiles respecting allowed shapes
 	const same = (x: number, y: number, id: number) =>
 		y >= 0 && y < rows && x >= 0 && x < columns && grid[y][x].id === id
 
@@ -77,17 +96,18 @@ export function generateDotsLayout(
 				shape = '1x1-round'
 			}
 
-			placements.push({x, y, size: 1, shape, color: c})
+			placements.push({x, y, width: 1, height: 1, shape, color: c})
 		}
 	}
 
 	return placements
 }
 
-type ShapeFamily = '1x1-round' | '1x1-square' | '1x1-quarter' | '2x2-round';
+type ShapeFamily = '1x1-round' | '1x1-square' | '1x1-quarter' | '1x2-rectangle' | '2x2-round';
 
 function shapeFamilyOf(shape: DotsShape): ShapeFamily {
 	if(shape.startsWith('1x1-quarter-')) return '1x1-quarter'
+	if(shape.startsWith('1x2-')) return '1x2-rectangle'
 	return shape as ShapeFamily
 }
 
@@ -95,15 +115,13 @@ function splitTo1x1(
 	tile: DotsTilePlacement,
 	targetShape: '1x1-square' | '1x1-round'
 ): DotsTilePlacement[] {
-	if(tile.size === 1) {
-		return [{...tile, shape: targetShape}]
+	const cells: DotsTilePlacement[] = []
+	for(let dy = 0; dy < tile.height; dy++) {
+		for(let dx = 0; dx < tile.width; dx++) {
+			cells.push({x: tile.x + dx, y: tile.y + dy, width: 1, height: 1, shape: targetShape, color: tile.color,})
+		}
 	}
-	return [
-		{x: tile.x, y: tile.y, size: 1, shape: targetShape, color: tile.color},
-		{x: tile.x + 1, y: tile.y, size: 1, shape: targetShape, color: tile.color},
-		{x: tile.x, y: tile.y + 1, size: 1, shape: targetShape, color: tile.color},
-		{x: tile.x + 1, y: tile.y + 1, size: 1, shape: targetShape, color: tile.color},
-	]
+	return cells
 }
 
 function bucketCountsByColor(placements: DotsTilePlacement[]) {
@@ -232,6 +250,8 @@ export function summarizeDotsParts(placements: DotsTilePlacement[]): DotsPartReq
 		'1x1-quarter-top-right': t('dots.shape.1x1-quarter'),
 		'1x1-quarter-bottom-left': t('dots.shape.1x1-quarter'),
 		'1x1-quarter-bottom-right': t('dots.shape.1x1-quarter'),
+		'1x2-horizontal': t('dots.shape.1x2-rectangle'),
+		'1x2-vertical': t('dots.shape.1x2-rectangle'),
 		'2x2-round': t('dots.shape.2x2-round'),
 	}
 
@@ -300,6 +320,19 @@ export function renderDotsCanvas(
 			const box = squareTileBox(pixelX, pixelY, cellSize, TILE_PROPORTIONS.dotsPaddingRatio)
 			context.beginPath()
 			context.roundRect(box.x, box.y, box.size, box.size, box.cornerRadius)
+			context.fill()
+			context.stroke()
+		} else if(tile.shape === '1x2-horizontal' || tile.shape === '1x2-vertical') {
+			const box = rectangleTileBox(
+				pixelX,
+				pixelY,
+				cellSize,
+				tile.width,
+				tile.height,
+				TILE_PROPORTIONS.dotsPaddingRatio
+			)
+			context.beginPath()
+			context.roundRect(box.x, box.y, box.width, box.height, box.cornerRadius)
 			context.fill()
 			context.stroke()
 		} else {

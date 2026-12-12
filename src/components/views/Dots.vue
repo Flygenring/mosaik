@@ -25,6 +25,7 @@ const props = withDefaults(
 
 const {t} = useI18n()
 const use2x2Round = ref(true)
+const use1x2Rectangle = ref(true)
 const useQuarter1x1 = ref(true)
 const baseTileMode = ref<BaseTileMode>('both')
 
@@ -36,6 +37,7 @@ const baseTileOptions = computed(() => [
 
 const enabledShapes = computed<DotsEnabledShapes>(() => ({
 	round2x2: use2x2Round.value,
+	rectangle1x2: use1x2Rectangle.value,
 	quarter1x1: useQuarter1x1.value,
 	round1x1: baseTileMode.value === 'round' || baseTileMode.value === 'both',
 	square1x1: baseTileMode.value === 'square' || baseTileMode.value === 'both',
@@ -97,6 +99,10 @@ onMounted(draw)
 			<label>
 				<input v-model="use2x2Round" type="checkbox"/>
 				{{ t('dots.option2x2') }}
+			</label>
+			<label>
+				<input v-model="use1x2Rectangle" type="checkbox" />
+				{{ t('dots.option1x2') }}
 			</label>
 			<label>
 				<input v-model="useQuarter1x1" type="checkbox"/>

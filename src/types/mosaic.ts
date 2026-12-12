@@ -40,10 +40,13 @@ export type DotsShape =
 	| '1x1-quarter-top-right' // Top-Right curved arc
 	| '1x1-quarter-bottom-left' // Bottom-Right curved arc
 	| '1x1-quarter-bottom-right' // Bottom-Left curved arc
+	| '1x2-horizontal'
+	| '1x2-vertical'
 	| '2x2-round';
 
 export interface DotsEnabledShapes {
 	round2x2: boolean;
+	rectangle1x2: boolean;
 	quarter1x1: boolean;
 	square1x1: boolean;
 	round1x1: boolean;
@@ -52,7 +55,8 @@ export interface DotsEnabledShapes {
 export interface DotsTilePlacement {
 	x: number;
 	y: number;
-	size: 1 | 2;
+	width: 1 | 2;
+	height: 1 | 2;
 	shape: DotsShape;
 	color: PaletteColor;
 }

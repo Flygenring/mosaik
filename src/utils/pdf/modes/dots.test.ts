@@ -10,12 +10,27 @@ describe('dots PDF mode', () => {
 		const {doc, calls} = createModeSpy()
 		const grid: MosaicGrid = [[azure, azure]]
 		const placements: DotsTilePlacement[] = [
-			{x: 0, y: 0, size: 1, shape: '1x1-quarter-bottom-right', color: azure},
-			{x: 1, y: 0, size: 1, shape: '1x1-quarter-top-left', color: azure},
+			{x: 0, y: 0, width: 1, height: 1, shape: '1x1-quarter-bottom-right', color: azure},
+			{x: 1, y: 0, width: 1, height: 1, shape: '1x1-quarter-top-left', color: azure},
 		]
 
 		renderDotsChart(doc, grid, placements, 15, 20, 5)
 		expect(calls.filter((c) => c === 'lines')).toHaveLength(2)
+	})
+
+	it('draws rounded rectangles for 1x2 horizontal and vertical tiles', () => {
+		const {doc, calls} = createModeSpy()
+		const grid: MosaicGrid = [
+			[azure, azure],
+			[azure, azure],
+		]
+		const placements: DotsTilePlacement[] = [
+			{x: 0, y: 0, width: 2, height: 1, shape: '1x2-horizontal', color: azure},
+			{x: 0, y: 1, width: 1, height: 2, shape: '1x2-vertical', color: azure},
+		]
+
+		renderDotsChart(doc, grid, placements, 15, 20, 5)
+		expect(calls.filter((c) => c === 'roundedRect')).toHaveLength(2)
 	})
 
 	it('keeps an empty parts list to one materials page', () => {
