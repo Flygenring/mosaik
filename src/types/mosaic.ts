@@ -1,3 +1,5 @@
+import type {PresetCategoryKey, PresetDescriptionKey, PresetLabelKey,} from './i18n'
+
 export interface PaletteColor {
 	id: number;
 	code?: string; // e.g., "DMC 310", "Anchor 403", or Brick ID "21"
@@ -8,10 +10,10 @@ export interface PaletteColor {
 
 export interface PresetPalette {
 	id: string;
-	category: 'Embroidery (DMC)' | 'Embroidery (Anchor)' | '1×1 Round Tile Mosaic' | 'LEGO DOTS' | 'Monochrome / Grayscale';
+	categoryKey: PresetCategoryKey;
 	defaultMode?: OutputMode;
-	label: string;
-	description: string;
+	labelKey: PresetLabelKey;
+	descriptionKey: PresetDescriptionKey;
 	colors: Omit<PaletteColor, 'id'>[];
 }
 
@@ -67,7 +69,7 @@ export type KnittingConstruction = 'flat' | 'round';
 
 export interface KnittingRowInstruction {
 	rowNumber: number; // 1-based from cast-on (bottom row)
-	side: 'RS' | 'WS';
+	side: string;
 	direction: 'rtl' | 'ltr';
 	summary: string;
 	maxFloat: number;
