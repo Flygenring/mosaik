@@ -2,7 +2,7 @@ import type {TranslationDictionary} from '../../types/i18n'
 
 export const en: TranslationDictionary = {
 	// Header & Navigation
-	'app.subtitle': 'Turn digital images into patterns for regular mosaics, needlepoint, bead weaving, and other grid and dot-based crafting.',
+	'app.subtitle': 'Turn digital images into patterns for mosaics, needlepoint, bead weaving, and other grid and dot-based crafting.',
 	'nav.about': 'About',
 	'nav.editor': 'Editor',
 	'tab.mosaic': 'Normal Mosaic',
@@ -10,6 +10,34 @@ export const en: TranslationDictionary = {
 	'tab.dots': 'LEGO DOTS (Multi-Shape)',
 	'tab.crossStitch': 'Cross-Stitch',
 	'tab.knitting': 'Knitting Pattern',
+
+	// About Page
+	'about.title': 'About mosaik',
+	'about.back': 'Back to editor',
+	'about.intro': 'Mosaik turns digital images into patterns for regular mosaics, building tiles of many shapes and sizes, cross-stitching, and colourwork knitting.',
+	'about.introDataDisclaimer': 'I didn\'t care to write a backend, so everything runs in the browser — uploaded images are not really uploaded anywhere; they never leave your device.',
+	'about.howTitle': 'How to use it',
+	'about.tipsTitle': 'Tips and tricks',
+	'about.disclaimer': 'Preset names and codes are for pattern reference only; this project is not affiliated with or endorsed by DMC, Coats/Anchor, or any toy manufacturer.',
+
+	'about.steps': [
+		'**Load an image** with the file picker, or click the sample image button to try the built-in example.',
+		'**Set the grid width** (16–80 units). Height scales to match the image\'s aspect ratio.',
+		'**Choose or build a palette**: load a preset, extract 2–24 colours from the image, or add and remove individual swatches.',
+		'**Tidy the result** by toggling Floyd-Steinberg dithering or raising the minimum count to drop one-off specks.',
+		'**Inspect an output tab** and tune mode-specific options: round vs. square tiles in 1×1 Tile Template, the 1×1 base-tile pill switcher plus quarter-circle and 2×2 toggles for DOTS, Aida count and strands for cross-stitch, or yarn weight, gauge, stranded vs. intarsia, and flat vs. in-the-round for knitting.',
+		'**Export** as PNG or vector PDF. The PDF engine preloads once the app is idle so exports start without a long pause.',
+	],
+	'about.tips': [
+		'**Turn dithering off for irregular tiles.** Error diffusion breaks flat regions into speckles, which stops 2×2 merges and quarter-circle corners from forming.',
+		'**Start with a minimal preset.** Six colours read far better at 24–36 units wide than sixteen; step up only where faces, lettering, or shading collapse.',
+		'**Crop tightly before uploading.** At 32 units wide, background clutter eats half your budget of tiles or stitches.',
+		'**Raise the minimum count one step at a time.** Setting it to 2 or 3 clears stray highlights without flattening small details. In DOTS mode, a lone 2×2 tile (4 cells) still counts as 1 tile, so raising the threshold trims single-piece shapes too.',
+		'**Read knitting charts from the bottom right.** Row 1 is cast-on. Follow `←` on right-side rows and `→` on flat wrong-side rows; in the round, every row reads right-to-left.',
+		'**Use duplicate stitch for tiny accents.** Isolated spots flagged in the yarn table are usually neater sewn on afterwards than carried across the back, and knitting PDFs put written rows ahead of the yarn list so you can print only what you need.',
+		'**Treat thread and yarn numbers as shopping estimates.**\nCross-stitch length is based on the Aida grid count, which is measured in inches, so metric is adapted accordingly—using `(4 / Aida count)` inches per stitch scaled by `strands / 2` plus a 15% buffer, rounded up to 8 m skeins.\nKnitting yarn estimates similarly add 25% for stranded floats or 15% for intarsia ends.',
+		'**Mind custom symbols in PDFs.** Common geometric symbols work out of the box; if you paste an obscure glyph, check the exported PDF before printing.',
+	],
 
 	// Image Controls
 	'controls.title': 'Image & Grid Settings',
@@ -160,12 +188,4 @@ export const en: TranslationDictionary = {
 	'pdf.paper': 'Paper: {label} ({orientation})',
 	'pdf.landscape': 'Landscape',
 	'pdf.portrait': 'Portrait',
-
-	// About Page
-	'about.title': 'About Mosaik',
-	'about.back': 'Back to editor',
-	'about.intro': 'Mosaik turns digital images into patterns for regular mosaics, 1×1 round or square building tiles, multi-shape DOTS layouts, cross-stitching, and colourwork knitting. Everything runs in the browser—uploaded images never leave your device.',
-	'about.howTitle': 'How to use it',
-	'about.tipsTitle': 'Tips and tricks',
-	'about.disclaimer': 'Preset names and codes are for pattern reference only; this project is not affiliated with or endorsed by DMC, Coats/Anchor, or any toy manufacturer.',
 }

@@ -8,6 +8,17 @@ export type NavigationKey =
 	| 'tab.crossStitch'
 	| 'tab.knitting';
 
+export type AboutViewKey =
+	| 'about.title'
+	| 'about.back'
+	| 'about.intro'
+	| 'about.introDataDisclaimer'
+	| 'about.howTitle'
+	| 'about.tipsTitle'
+	| 'about.disclaimer';
+
+export type AboutListKey = 'about.steps' | 'about.tips';
+
 export type ControlsKey =
 	| 'controls.title'
 	| 'controls.upload'
@@ -149,16 +160,9 @@ export type PdfCommonKey =
 	| 'pdf.landscape'
 	| 'pdf.portrait';
 
-export type AboutViewKey =
-	| 'about.title'
-	| 'about.back'
-	| 'about.intro'
-	| 'about.howTitle'
-	| 'about.tipsTitle'
-	| 'about.disclaimer';
-
 export type TranslationKey =
 	| NavigationKey
+	| AboutViewKey
 	| ControlsKey
 	| PaletteKey
 	| PresetCategoryKey
@@ -170,7 +174,6 @@ export type TranslationKey =
 	| DotsViewKey
 	| CrossStitchViewKey
 	| KnittingViewKey
-	| PdfCommonKey
-	| AboutViewKey;
+	| PdfCommonKey;
 
-export type TranslationDictionary = Record<TranslationKey, string>;
+export type TranslationDictionary = Record<TranslationKey, string> & Record<AboutListKey, readonly string[]>;

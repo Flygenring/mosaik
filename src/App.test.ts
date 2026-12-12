@@ -120,7 +120,7 @@ describe('App', () => {
 		await aboutBtn?.trigger('click')
 
 		await vi.waitFor(() => {
-			expect(wrapper.text()).toContain('About Mosaik')
+			expect(wrapper.text()).toContain('About mosaik')
 		})
 
 		const backBtn = wrapper.findAll('button').find((b) => b.text() === 'Back to editor')

@@ -11,6 +11,34 @@ export const da: TranslationDictionary = {
 	'tab.crossStitch': 'Korsstingsmønster',
 	'tab.knitting': 'Strikkemønster',
 
+	// About Page
+	'about.title': 'Om mosaik',
+	'about.back': 'Tilbage til editor',
+	'about.intro': 'Mosaik omdanner digitale billeder til mønstre til normal mosaik, byggeklodser i forskellige former og størrelser, korssting og flerfarvestrik.',
+	'about.introDataDisclaimer': 'Jeg har ikke lige gidet at skrive en backend, så alt kører direkte i browseren – uploadede billeder bliver ikke rigtigt uploadet nogen steder hen; de forlader faktisk aldrig din enhed.',
+	'about.howTitle': 'Sådan bruger du appen',
+	'about.tipsTitle': 'Tips og tricks',
+	'about.disclaimer': 'Navne og farvekoder i skabelonerne er udelukkende til mønsterreference; projektet er ikke tilknyttet eller godkendt af DMC, Coats/Anchor eller nogen legetøjsproducent.',
+
+	'about.steps': [
+		'**Vælg et billede** med filvælgeren, eller klik på eksempelknappen for at prøve det indbyggede eksempelbillede.',
+		'**Indstil gitterbredden** (16–80 enheder). Højden tilpasses automatisk billedets billedformat.',
+		'**Vælg eller opbyg en palet**: indlæs en skabelon, udtræk 2–24 farver fra billedet, eller tilføj og fjern enkelte farver.',
+		'**Ryd op i resultatet** ved at slå Floyd-Steinberg-dithering til/fra eller hæve minimumsantallet for at fjerne enkeltstående prikker.',
+		'**Vælg en visningsfane** og tilpas indstillingerne: runde eller firkantede brikker i 1×1-brikskabelon, 1×1-omskifter samt kvartcirkel og 2×2 for DOTS, Aida-tæthed og deltråde for korssting, eller garntykkelse, strikkefasthed, flerfarvestrik/intarsia og frem-og-tilbage/rundt for strik.',
+		'**Eksportér** som PNG eller vektor-PDF. PDF-motoren forudindlæses, når appen er ledig, så eksporten starter uden ventetid.',
+	],
+	'about.tips': [
+		'**Slå dithering fra til uregelmæssige brikker.** Fejlspredning bryder ensfarvede flader op i prikker, hvilket forhindrer 2×2-sammenlægninger og kvartcirkelhjørner.',
+		'**Start med en minimal palet.** Seks farver står langt tydeligere ved 24–36 enheders bredde end seksten; øg kun antallet, hvor ansigter, tekst eller skygger flyder sammen.',
+		'**Beskær billedet tæt før upload.** Ved 32 enheders bredde æder en urolig baggrund halvdelen af dine brikker eller sting.',
+		'**Hæv minimumsantallet ét trin ad gangen.** Et niveau på 2 eller 3 fjerner løse lysprikker uden at udviske små detaljer. I DOTS-visning tæller én 2×2-brik (4 felter) stadig som 1 brik, så grænsen fjerner også enkeltstående store brikker.',
+		'**Læs strikkediagrammer nedefra og fra højre.** Pind 1 er opslagskanten. Følg `←` på retsidepinde og `→` på vrangsidepinde; ved rundstrik læses alle pinde fra højre mod venstre.',
+		'**Brug maskesting til små detaljer.** Enkeltstående masker markeret i garnoversigten bliver ofte pænere syet på bagefter end ført med på bagsiden, og strikke-PDF\'er placerer pind-for-pind-opskriften før garnlisten.',
+		'**Betragt garnmængder som vejledende indkøbsmål.**\nKorsstingslængden tager udgangspunkt i Aida-tæthed (målt i tommer) og omregnes til meter ud fra `(4 / Aida-tæthed)` tommer pr. sting skaleret med `deltråde / 2` plus 15% tillæg, rundet op til 8 m dukker.\nStrikkegarn tillægger 25% til trådløb eller 15% til intarsia.',
+		'**Tjek egne symboler i PDF\'er.** Almindelige geometriske symboler virker direkte; indsætter du et sjældent tegn, bør du kontrollere den eksporterede PDF før udskrift.',
+	],
+
 	// Image Controls
 	'controls.title': 'Billede og gitterindstillinger',
 	'controls.upload': 'Vælg billede:',
@@ -160,12 +188,4 @@ export const da: TranslationDictionary = {
 	'pdf.paper': 'Papir: {label} ({orientation})',
 	'pdf.landscape': 'Liggende',
 	'pdf.portrait': 'Stående',
-
-	// About Page
-	'about.title': 'Om Mosaik',
-	'about.back': 'Tilbage til editor',
-	'about.intro': 'Mosaik omdanner digitale billeder til mønstre til almindelig mosaik, 1×1 runde eller firkantede byggeklodser, flerformede DOTS-layouts, korssting og flerfarvestrik. Alt kører lokalt i browseren – dine billeder forlader aldrig din enhed.',
-	'about.howTitle': 'Sådan bruger du appen',
-	'about.tipsTitle': 'Tips og tricks',
-	'about.disclaimer': 'Navne og farvekoder i skabelonerne er udelukkende til mønsterreference; projektet er ikke tilknyttet eller godkendt af DMC, Coats/Anchor eller nogen legetøjsproducent.',
 }

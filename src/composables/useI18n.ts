@@ -1,8 +1,8 @@
 import {computed, ref} from 'vue'
 import {LOCALES, SUPPORTED_LOCALES, type Locale} from '../data/locales'
-import type {TranslationKey} from '../types/i18n'
+import type {AboutListKey, TranslationKey} from '../types/i18n'
 
-export type {Locale, TranslationKey}
+export type {AboutListKey, Locale, TranslationKey}
 
 const STORAGE_KEY = 'mosaik-locale'
 
@@ -33,6 +33,10 @@ export function t(key: TranslationKey, params?: Record<string, string | number>)
 	}
 	return template
 }
+export function tl(key: AboutListKey): readonly string[] {
+	const dict = LOCALES[currentLocale.value]?.messages ?? LOCALES.en.messages;
+	return dict[key] ?? LOCALES.en.messages[key] ?? [];
+}
 
 export function useI18n() {
 	const locale = computed({
@@ -53,5 +57,6 @@ export function useI18n() {
 		locales: SUPPORTED_LOCALES,
 		dateLocale: computed(() => LOCALES[currentLocale.value].dateLocale),
 		t,
+		tl,
 	}
 }
