@@ -39,10 +39,18 @@ jobs:
 
       - name: Increment version and push
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        env:
+          COMMIT_MSG: ${{ github.event.head_commit.message }}
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@https://github.com"
-          pnpm version minor -m "chore: bump version to %s [skip ci]"
+
+          if [[ "$COMMIT_MSG" == "[feature]"* ]]; then
+            pnpm version minor -m "chore: bump version to %s [skip ci]"
+          else
+            pnpm version patch -m "chore: bump version to %s [skip ci]"
+          fi
+
           git push --follow-tags
 
       - run: pnpm run build
